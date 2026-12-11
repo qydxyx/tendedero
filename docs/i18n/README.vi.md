@@ -65,9 +65,7 @@ Mỗi ảnh chụp màn hình bạn tạo ra, và mọi thứ bạn sao chép, �
 | Nhấp chuột phải, chọn Giữ trên tay | Nhấc ảnh khỏi dây và giữ nổi ngay trước mặt trong lúc bạn làm việc. Ghi chú đang giữ là văn bản bạn có thể chọn. |
 | Trong Finder, nhấp chuột phải vào ảnh hoặc tệp văn bản, chọn Treo lên Tendedero | Treo lên dây ở trạng thái đã ghim. |
 | Đặt con trỏ lên một ảnh khi đã bật Phóng to khi di chuột | Xem ảnh lớn hơn ở giữa màn hình. |
-| Đặt con trỏ ở giữa thanh menu | Kéo dây phơi xuống trên màn hình đó. |
-| Vuốt hai ngón xuống trên thanh menu | Kéo dây phơi xuống trên màn hình đó và giữ nguyên. |
-| Vuốt hai ngón lên trên thanh menu | Thu gọn dây phơi. |
+| Đặt con trỏ ở giữa thanh menu | Kéo dây phơi xuống trên màn hình đó. Chọn vị trí và thời gian chờ trong mục Kéo dây phơi xuống trên thanh menu. |
 | Nhấp vào bất kỳ đâu trên thanh menu | Thu gọn dây phơi. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Hiện hoặc ẩn dây phơi. Đổi phím tắt tại mục Phím tắt trên thanh menu. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Tìm trên dây phơi. Đổi phím tắt tại mục Phím tắt trên thanh menu. |
@@ -201,7 +199,7 @@ Chạy `swift scripts/check-strings.swift` để kiểm tra không còn chuỗi 
 ---
 
 <sub>
-1. Trong lần khởi chạy đầu tiên, Tendedero sẽ đề nghị quản lý ảnh chụp màn hình cho bạn. Nếu đồng ý, ứng dụng sẽ tắt hình thu nhỏ nổi và lưu ảnh chụp mới vào thư mục riêng — hai cài đặt này cũng có thể tìm thấy trong mục Tùy chọn (Options) của tổ hợp phím Cmd+Shift+5. Các cài đặt trước đó của bạn được lưu lại và tự động khôi phục khi thoát Tendedero hoặc tắt tùy chọn này từ thanh menu. Tendedero tự động ẩn khi có ứng dụng đang chạy ở chế độ toàn màn hình.
+1. Trong lần khởi chạy đầu tiên, Tendedero sẽ đề nghị quản lý ảnh chụp màn hình cho bạn. Nếu đồng ý, ứng dụng sẽ tắt hình thu nhỏ nổi và lưu ảnh chụp mới vào Hình ảnh › Tendedero, hoặc thư mục bạn chọn trong Vị trí ảnh chụp trên thanh menu — hai cài đặt này cũng có thể tìm thấy trong mục Tùy chọn (Options) của tổ hợp phím Cmd+Shift+5. Các cài đặt trước đó của bạn được lưu lại và tự động khôi phục khi thoát Tendedero hoặc tắt tùy chọn này từ thanh menu. Tendedero tự động ẩn khi có ứng dụng đang chạy ở chế độ toàn màn hình.
 </sub>
 
 <br>

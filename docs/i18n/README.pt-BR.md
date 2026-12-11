@@ -65,9 +65,7 @@ Pare o ponteiro no meio da barra de menus e o varal desce. Afaste-o e ele some.
 | Clique com o botão direito e Segurar | Tire-a do varal e mantenha-a à sua frente enquanto trabalha. Uma nota segurada é texto selecionável. |
 | No Finder, clique com o botão direito numa imagem ou num arquivo de texto e Pendurar no Tendedero | Pendure-o no varal, fixado. |
 | Parar o ponteiro numa foto, com Ampliar ao passar o ponteiro ativado | Veja-a maior no meio da tela. |
-| Parar o ponteiro no meio da barra de menus | Baixa o varal naquela tela. |
-| Deslizar dois dedos para baixo na barra de menus | Baixa o varal naquela tela e o deixa lá. |
-| Deslizar dois dedos para cima na barra de menus | Recolhe o varal. |
+| Parar o ponteiro no meio da barra de menus | Baixa o varal naquela tela. Escolha onde e quanto ele espera em Baixar o varal, na barra de menus. |
 | Clicar em qualquer lugar da barra de menus | Recolhe o varal. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Mostra ou oculta o varal. Altere em Atalho, na barra de menus. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Busca no varal. Altere em Atalho, na barra de menus. |
@@ -203,7 +201,7 @@ idioma. `swift scripts/check-strings.swift` verifica se não falta nenhuma.
 ---
 
 <sub>
-1. Na primeira vez que é aberto, o Tendedero se oferece para cuidar das suas capturas de tela. Se você aceitar, ele desativa a miniatura flutuante e salva as novas capturas na sua própria pasta, dois ajustes que também ficam em Opções no Cmd+Shift+5. Seus ajustes anteriores são guardados e restaurados quando o Tendedero é encerrado ou quando a opção é desativada na barra de menus. O Tendedero se oculta automaticamente quando um app está em tela cheia.
+1. Na primeira vez que é aberto, o Tendedero se oferece para cuidar das suas capturas de tela. Se você aceitar, ele desativa a miniatura flutuante e salva as novas capturas em Imagens › Tendedero, ou na pasta que você escolher em Local das capturas na barra de menus, dois ajustes que também ficam em Opções no Cmd+Shift+5. Seus ajustes anteriores são guardados e restaurados quando o Tendedero é encerrado ou quando a opção é desativada na barra de menus. O Tendedero se oculta automaticamente quando um app está em tela cheia.
 </sub>
 
 <br>

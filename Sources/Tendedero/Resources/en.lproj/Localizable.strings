@@ -25,7 +25,6 @@
 "Move Tendedero to the Applications folder and try again." = "Move Tendedero to the Applications folder and try again.";
 "Keep on line" = "Keep on line";
 "As many as fit" = "As many as fit";
-"%d photos" = "%d photos";
 "Also watch folders" = "Also watch folders";
 "Add Folder…" = "Add Folder…";
 "Watch" = "Watch";
@@ -44,7 +43,6 @@
 "Large" = "Large";
 "Bring the line down" = "Bring the line down";
 "When the pointer rests in the menu bar" = "When the pointer rests in the menu bar";
-"When the pointer swipes down or up" = "When the pointer swipes down or up";
 "When something new hangs" = "When something new hangs";
 "Over full screen apps" = "Over full screen apps";
 "Hang what you copy" = "Hang what you copy";
@@ -109,3 +107,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "Zoom on hover";
+
+/* Screenshot location */
+"Screenshot location" = "Screenshot location";
+"Choose Folder…" = "Choose Folder…";
+"Tendedero’s hidden folder" = "Tendedero’s hidden folder";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Screenshots saved in a folder you choose stay there when you take them off the line.";
+"Could not use the screenshot folder" = "Could not use the screenshot folder";
+"Choose a writable folder and try again." = "Choose a writable folder and try again.";
+
+/* Where the line comes down from */
+"Area" = "Area";
+"Middle of the menu bar" = "Middle of the menu bar";
+"Small middle" = "Small middle";
+"Whole menu bar" = "Whole menu bar";
+"Top left corner" = "Top left corner";
+"Top right corner" = "Top right corner";
+"Tendedero icon only" = "Tendedero icon only";
+"Nowhere (shortcut only)" = "Nowhere (shortcut only)";
+"Leave out the notch" = "Leave out the notch";
+"Delay" = "Delay";
+"Short wait" = "Short";
+"Medium wait" = "Medium";
+"Long wait" = "Long";
+"Very long wait" = "Very long";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel.";
+
+/* When the line is full */
+"When the line is full" = "When the line is full";
+"Leave the oldest in its folder" = "Leave the oldest in its folder";
+"Move the oldest to the Trash" = "Move the oldest to the Trash";
+
+/* Keep on line, your own number */
+"%d photos" = "%d photos";
+"Custom…" = "Custom…";
+"How many photos the line keeps, from 1 to 100." = "How many photos the line keeps, from 1 to 100.";
+"OK" = "OK";
+"Cancel" = "Cancel";
+
+/* Only on this desktop */
+"Only on this desktop" = "Only on this desktop";

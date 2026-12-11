@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Sposta Tendedero nella cartella Applicazioni e riprova.";
 "Keep on line" = "Tieni sul filo";
 "As many as fit" = "Quante ne entrano";
-"%d photos" = "%d foto";
 "Also watch folders" = "Osserva anche cartelle";
 "Add Folder…" = "Aggiungi cartella…";
 "Watch" = "Osserva";
@@ -42,7 +41,6 @@
 "Large" = "Grande";
 "Bring the line down" = "Fai scendere il filo";
 "When the pointer rests in the menu bar" = "Quando il puntatore si ferma nella barra dei menu";
-"When the pointer swipes down or up" = "Quando il puntatore scorre in basso o in alto";
 "When something new hangs" = "Quando si appende qualcosa di nuovo";
 "Over full screen apps" = "Sopra le app a tutto schermo";
 "Hang what you copy" = "Appendi ciò che copi";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "Ingrandisci al passaggio";
+
+/* Screenshot location */
+"Screenshot location" = "Posizione degli screenshot";
+"Choose Folder…" = "Scegli cartella…";
+"Tendedero’s hidden folder" = "Cartella nascosta di Tendedero";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Gli screenshot salvati in una cartella scelta da te restano lì quando li togli dalla corda.";
+"Could not use the screenshot folder" = "Impossibile usare la cartella degli screenshot";
+"Choose a writable folder and try again." = "Scegli una cartella scrivibile e riprova.";
+
+/* Where the line comes down from */
+"Area" = "Zona";
+"Middle of the menu bar" = "Centro della barra dei menu";
+"Small middle" = "Centro stretto";
+"Whole menu bar" = "Tutta la barra dei menu";
+"Top left corner" = "Angolo in alto a sinistra";
+"Top right corner" = "Angolo in alto a destra";
+"Tendedero icon only" = "Solo l’icona di Tendedero";
+"Nowhere (shortcut only)" = "Da nessuna parte (solo con la scorciatoia)";
+"Leave out the notch" = "Escludi il notch";
+"Delay" = "Ritardo";
+"Short wait" = "Breve";
+"Medium wait" = "Medio";
+"Long wait" = "Lungo";
+"Very long wait" = "Molto lungo";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Trascina sulla barra per aggiungere una parte. Trascina una parte o le sue estremità per cambiarla; fai clic su di essa e premi Elimina per toglierla. Invio per salvare, Esc per annullare.";
+
+/* When the line is full */
+"When the line is full" = "Quando il filo è pieno";
+"Leave the oldest in its folder" = "Lascia la più vecchia nella sua cartella";
+"Move the oldest to the Trash" = "Sposta la più vecchia nel Cestino";
+
+/* Keep on line, your own number */
+"%d photos" = "%d foto";
+"Custom…" = "Personalizzato…";
+"How many photos the line keeps, from 1 to 100." = "Quante foto tiene il filo, da 1 a 100.";
+"OK" = "OK";
+"Cancel" = "Annulla";
+
+/* Only on this desktop */
+"Only on this desktop" = "Solo su questa scrivania";

@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "请先把 Tendedero 移到「应用程序」文件夹，再试一次。";
 "Keep on line" = "绳上保留";
 "As many as fit" = "放得下的数量";
-"%d photos" = "%d 张";
 "Also watch folders" = "同时监视文件夹";
 "Add Folder…" = "添加文件夹…";
 "Watch" = "监视";
@@ -42,7 +41,6 @@
 "Large" = "大";
 "Bring the line down" = "放下晾衣绳";
 "When the pointer rests in the menu bar" = "指针停在菜单栏时";
-"When the pointer swipes down or up" = "指针上下滑动时";
 "When something new hangs" = "有新内容挂上时";
 "Over full screen apps" = "在全屏 App 上";
 "Hang what you copy" = "挂上复制的内容";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "悬停时放大";
+
+/* Screenshot location */
+"Screenshot location" = "截图位置";
+"Choose Folder…" = "选取文件夹…";
+"Tendedero’s hidden folder" = "Tendedero 的隐藏文件夹";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "保存在你所选文件夹中的截图，从晾衣绳上取下后仍会留在那里。";
+"Could not use the screenshot folder" = "无法使用截图文件夹";
+"Choose a writable folder and try again." = "请选取一个可写入的文件夹，然后重试。";
+
+/* Where the line comes down from */
+"Area" = "区域";
+"Middle of the menu bar" = "菜单栏中间";
+"Small middle" = "中间（窄）";
+"Whole menu bar" = "整个菜单栏";
+"Top left corner" = "左上角";
+"Top right corner" = "右上角";
+"Tendedero icon only" = "仅 Tendedero 图标";
+"Nowhere (shortcut only)" = "无（仅快捷键）";
+"Leave out the notch" = "排除刘海区域";
+"Delay" = "延迟";
+"Short wait" = "短";
+"Medium wait" = "中";
+"Long wait" = "长";
+"Very long wait" = "很长";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "沿菜单栏拖移以添加一段。拖移某一段或其两端可更改它；点按它后按 Delete 键可移除。按 Return 存储，按 Esc 取消。";
+
+/* When the line is full */
+"When the line is full" = "晾衣绳满了时";
+"Leave the oldest in its folder" = "将最早的一张留在其文件夹中";
+"Move the oldest to the Trash" = "将最早的一张移到废纸篓";
+
+/* Keep on line, your own number */
+"%d photos" = "%d 张";
+"Custom…" = "自定…";
+"How many photos the line keeps, from 1 to 100." = "晾衣绳保留的照片张数，1 至 100。";
+"OK" = "好";
+"Cancel" = "取消";
+
+/* Only on this desktop */
+"Only on this desktop" = "仅在此桌面";

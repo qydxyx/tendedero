@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Move Tendedero ao cartafol Aplicacións e téntao de novo.";
 "Keep on line" = "Gardar na corda";
 "As many as fit" = "As que caiban";
-"%d photos" = "%d fotos";
 "Also watch folders" = "Vixiar tamén cartafoles";
 "Add Folder…" = "Engadir cartafol…";
 "Watch" = "Vixiar";
@@ -42,7 +41,6 @@
 "Large" = "Grande";
 "Bring the line down" = "Baixar a corda";
 "When the pointer rests in the menu bar" = "Ao deixar o punteiro na barra de menús";
-"When the pointer swipes down or up" = "Ao esvarar o punteiro cara abaixo ou cara arriba";
 "When something new hangs" = "Cando se pendura algo novo";
 "Over full screen apps" = "Sobre apps a pantalla completa";
 "Hang what you copy" = "Pendurar o que copias";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "Ampliar ao pasar o punteiro";
+
+/* Screenshot location */
+"Screenshot location" = "Localización das capturas";
+"Choose Folder…" = "Escoller cartafol…";
+"Tendedero’s hidden folder" = "Cartafol oculto de Tendedero";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "As capturas que se gardan nun cartafol escollido por ti quedan alí cando as descolgas.";
+"Could not use the screenshot folder" = "Non se puido usar o cartafol de capturas";
+"Choose a writable folder and try again." = "Escolle un cartafol no que se poida escribir e téntao de novo.";
+
+/* Where the line comes down from */
+"Area" = "Zona";
+"Middle of the menu bar" = "Centro da barra de menús";
+"Small middle" = "Centro estreito";
+"Whole menu bar" = "Toda a barra de menús";
+"Top left corner" = "Esquina superior esquerda";
+"Top right corner" = "Esquina superior dereita";
+"Tendedero icon only" = "Só a icona de Tendedero";
+"Nowhere (shortcut only)" = "En ningún sitio (só co atallo)";
+"Leave out the notch" = "Excluír o notch";
+"Delay" = "Atraso";
+"Short wait" = "Curto";
+"Medium wait" = "Medio";
+"Long wait" = "Longo";
+"Very long wait" = "Moi longo";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Arrastra pola barra para engadir un anaco. Arrastra un anaco ou os seus extremos para cambialo; fai clic nel e preme Suprimir para quitalo. Intro para gardar, Esc para cancelar.";
+
+/* When the line is full */
+"When the line is full" = "Cando a corda está chea";
+"Leave the oldest in its folder" = "Deixar a máis antiga no seu cartafol";
+"Move the oldest to the Trash" = "Mover a máis antiga ao Lixo";
+
+/* Keep on line, your own number */
+"%d photos" = "%d fotos";
+"Custom…" = "Personalizado…";
+"How many photos the line keeps, from 1 to 100." = "Cantas fotos garda a corda, de 1 a 100.";
+"OK" = "Aceptar";
+"Cancel" = "Cancelar";
+
+/* Only on this desktop */
+"Only on this desktop" = "Só neste escritorio";

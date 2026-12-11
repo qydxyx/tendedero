@@ -65,9 +65,7 @@ Porta il puntatore al centro della barra dei menu e il filo scende. Allontanalo 
 | Clic destro, poi Tieni in mano | Toglila dal filo e tienila davanti a te mentre lavori. Una nota tenuta in mano è testo che puoi selezionare. |
 | Nel Finder, clic destro su un’immagine o un file di testo, poi Appendi in Tendedero | Appendilo al filo, fissato. |
 | Fermare il puntatore su una foto, con Ingrandisci al passaggio attivo | La vedi più grande al centro dello schermo. |
-| Fermare il puntatore al centro della barra dei menu | Fa scendere il filo su quello schermo. |
-| Scorrere due dita verso il basso nella barra dei menu | Fa scendere il filo su quello schermo e lo lascia. |
-| Scorrere due dita verso l'alto nella barra dei menu | Ritira il filo. |
+| Fermare il puntatore al centro della barra dei menu | Fa scendere il filo su quello schermo. Scegli dove e dopo quanto in Fai scendere il filo, nella barra dei menu. |
 | Fare clic in un punto qualsiasi della barra dei menu | Ritira il filo. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Mostra o nasconde il filo. Si cambia in Scorciatoia, nella barra dei menu. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Cerca sul filo. Si cambia in Scorciatoia, nella barra dei menu. |
@@ -206,7 +204,7 @@ Le traduzioni si trovano in `Sources/Tendedero/Resources`, con una cartella
 ---
 
 <sub>
-1. Al primo avvio, Tendedero si offre di gestire i tuoi screenshot. Se accetti, disattiva la miniatura fluttuante e salva i nuovi screenshot in una cartella tutta sua: due impostazioni che trovi anche in Opzioni di Cmd+Maiusc+5. Le impostazioni precedenti vengono salvate e ripristinate quando esci da Tendedero o disattivi l’opzione dalla barra dei menu. Mentre un’app è a tutto schermo, Tendedero si nasconde da sola.
+1. Al primo avvio, Tendedero si offre di gestire i tuoi screenshot. Se accetti, disattiva la miniatura fluttuante e salva i nuovi screenshot in Immagini › Tendedero, o nella cartella che scegli in Posizione degli screenshot nella barra dei menu: due impostazioni che trovi anche in Opzioni di Cmd+Maiusc+5. Le impostazioni precedenti vengono salvate e ripristinate quando esci da Tendedero o disattivi l’opzione dalla barra dei menu. Mentre un’app è a tutto schermo, Tendedero si nasconde da sola.
 </sub>
 
 <br>

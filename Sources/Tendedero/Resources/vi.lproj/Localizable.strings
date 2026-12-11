@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Hãy chuyển Tendedero vào thư mục Ứng dụng rồi thử lại.";
 "Keep on line" = "Giữ trên dây";
 "As many as fit" = "Vừa đủ chiều ngang";
-"%d photos" = "%d ảnh";
 "Also watch folders" = "Theo dõi thêm thư mục";
 "Add Folder…" = "Thêm thư mục…";
 "Watch" = "Theo dõi";
@@ -42,7 +41,6 @@
 "Large" = "Lớn";
 "Bring the line down" = "Kéo dây phơi xuống";
 "When the pointer rests in the menu bar" = "Khi đặt con trỏ ở thanh menu";
-"When the pointer swipes down or up" = "Khi con trỏ vuốt xuống hoặc lên";
 "When something new hangs" = "Khi có mục mới được treo";
 "Over full screen apps" = "Hiển thị đè lên ứng dụng toàn màn hình";
 "Hang what you copy" = "Treo nội dung đã sao chép";
@@ -109,3 +107,43 @@
 /* Offered once: hang what you copy */
 "Hang what you copy too?" = "Treo cả nội dung bạn sao chép?";
 "Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Hình ảnh, văn bản và liên kết bạn sao chép cũng có thể được treo lên dây phơi: văn bản thành một ghi chú, liên kết kèm tên trang web. Chúng chỉ nằm trên máy Mac này, và không bao giờ lưu lại nội dung từ ô nhập mật khẩu. Bạn có thể thay đổi bất cứ lúc nào tại mục Treo nội dung đã sao chép trên thanh menu.";
+
+/* Screenshot location */
+"Screenshot location" = "Vị trí ảnh chụp";
+"Choose Folder…" = "Chọn thư mục…";
+"Tendedero’s hidden folder" = "Thư mục ẩn của Tendedero";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Ảnh chụp lưu trong thư mục bạn chọn vẫn ở đó khi bạn gỡ chúng khỏi dây.";
+"Could not use the screenshot folder" = "Không thể dùng thư mục ảnh chụp";
+"Choose a writable folder and try again." = "Hãy chọn một thư mục có thể ghi và thử lại.";
+
+/* Where the line comes down from */
+"Area" = "Vùng";
+"Middle of the menu bar" = "Giữa thanh menu";
+"Small middle" = "Giữa (hẹp)";
+"Whole menu bar" = "Toàn bộ thanh menu";
+"Top left corner" = "Góc trên bên trái";
+"Top right corner" = "Góc trên bên phải";
+"Tendedero icon only" = "Chỉ biểu tượng Tendedero";
+"Nowhere (shortcut only)" = "Không ở đâu (chỉ phím tắt)";
+"Leave out the notch" = "Bỏ qua tai thỏ";
+"Delay" = "Độ trễ";
+"Short wait" = "Ngắn";
+"Medium wait" = "Vừa";
+"Long wait" = "Dài";
+"Very long wait" = "Rất dài";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Kéo dọc thanh để thêm một phần. Kéo một phần hoặc hai đầu của nó để thay đổi; bấm vào nó rồi nhấn Delete để xóa. Return để lưu, Esc để hủy.";
+
+/* When the line is full */
+"When the line is full" = "Khi dây phơi đã đầy";
+"Leave the oldest in its folder" = "Giữ tấm cũ nhất trong thư mục của nó";
+"Move the oldest to the Trash" = "Chuyển tấm cũ nhất vào Thùng rác";
+
+/* Keep on line, your own number */
+"%d photos" = "%d ảnh";
+"Custom…" = "Tùy chỉnh…";
+"How many photos the line keeps, from 1 to 100." = "Số ảnh dây phơi giữ lại, từ 1 đến 100.";
+"OK" = "OK";
+"Cancel" = "Hủy";
+
+/* Only on this desktop */
+"Only on this desktop" = "Chỉ trên màn hình nền này";

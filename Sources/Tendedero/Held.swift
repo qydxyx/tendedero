@@ -27,6 +27,12 @@ final class Held: NSObject {
 
     static var heldIDs: Set<UUID> { Set(open.keys) }
 
+    /// No sharper than the screen it is on can show.
+    private var maxPixels: Int {
+        guard let screen = panel.screen ?? NSScreen.main else { return 2400 }
+        return Int(max(screen.frame.width, screen.frame.height) * screen.backingScaleFactor)
+    }
+
     static func show(_ id: UUID, url: URL, line: Line, onHangBack: @escaping (UUID, CGRect) -> Void) {
         guard open[id] == nil,
               let screen = LinePanel.screenUnderPointer() else { return }
@@ -38,10 +44,16 @@ final class Held: NSObject {
 
     static func hangBack(_ id: UUID) { open[id]?.hangBack() }
 
-    /// A held note whose file was edited shows the new words.
+    /// A held note whose file was edited shows the new words, and a held
+    /// photo the new picture.
     static func reload(_ url: URL) {
-        guard let note = Note.peek(url) else { return }
-        for held in open.values where held.url == url { held.view.show(note) }
+        for held in open.values where held.url == url {
+            if let note = Note.peek(url) {
+                held.view.show(note)
+            } else if !isRecording(url), let image = makeThumbnail(url, maxPixels: held.maxPixels, full: true) {
+                held.view.show(image)
+            }
+        }
     }
 
     static func hangEverythingBack() {
@@ -239,6 +251,11 @@ private final class HeldView: NSVisualEffectView {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    func show(_ image: NSImage) {
+        guard sheet == nil else { return }
+        photo.contents = image
+    }
+
     func show(_ note: Note) {
         guard let host = sheet as? NSHostingView<HeldNote>, let noteScale else { return }
         host.rootView = HeldNote(note: note, scale: noteScale)
@@ -257,13 +274,37 @@ private final class HeldView: NSVisualEffectView {
 
     override func updateTrackingAreas() {
         trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
                                        owner: self))
         super.updateTrackingAreas()
     }
 
     override func mouseEntered(with event: NSEvent) { showButton(true) }
-    override func mouseExited(with event: NSEvent) { showButton(false) }
+    override func mouseExited(with event: NSEvent) {
+        showButton(false)
+        NSCursor.arrow.set()
+    }
+
+    /// macOS shows the resize cursor over the edges of the key window only,
+    /// and a held photo is not key until clicked: it should not take the keys
+    /// from the app you are in. So it shows that cursor itself, near an edge.
+    override func mouseMoved(with event: NSEvent) {
+        guard window?.isKeyWindow != true else { return }
+        let p = convert(event.locationInWindow, from: nil)
+        let edge: CGFloat = 6
+        let left = p.x < edge, right = p.x > bounds.width - edge
+        let bottom = p.y < edge, top = p.y > bounds.height - edge
+        guard left || right || top || bottom else { return NSCursor.arrow.set() }
+        if #available(macOS 15.0, *) {
+            let position: NSCursor.FrameResizePosition =
+                top ? (left ? .topLeft : right ? .topRight : .top)
+                    : bottom ? (left ? .bottomLeft : right ? .bottomRight : .bottom)
+                    : left ? .left : .right
+            NSCursor.frameResize(position: position, directions: .all).set()
+        } else {
+            ((left || right) && !(top || bottom) ? NSCursor.resizeLeftRight : NSCursor.resizeUpDown).set()
+        }
+    }
 
     private func showButton(_ on: Bool) {
         NSAnimationContext.runAnimationGroup { context in

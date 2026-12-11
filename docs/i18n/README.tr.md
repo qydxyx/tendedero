@@ -65,9 +65,7 @@ Aldığınız her ekran görüntüsü ve kopyaladığınız her şey, ekranını
 | Sağ tıkla, Elinde tut | İpten al ve çalışırken önünde tut. Elde tutulan bir notun metni seçilebilir. |
 | Finder’da bir görsele ya da metin dosyasına sağ tıkla, Tendedero’ya as | İpe sabitlenmiş olarak as. |
 | Üzerine gelince büyüt açıkken işaretçiyi bir fotoğrafın üzerinde bırak | Ekranın ortasında daha büyük gör. |
-| İşaretçiyi menü çubuğunun ortasında bırak | O ekranda ipi aşağı indirir. |
-| Menü çubuğunda iki parmakla aşağı kaydır | O ekranda ipi aşağı indirir ve orada tutar. |
-| Menü çubuğunda iki parmakla yukarı kaydır | İpi geri kaldırır. |
+| İşaretçiyi menü çubuğunun ortasında bırak | O ekranda ipi aşağı indirir. Nerede ve ne kadar bekleyeceğini menü çubuğunda İpi indir altından seçin. |
 | Menü çubuğunda herhangi bir yere tıkla | İpi geri kaldırır. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | İpi gösterir ya da gizler. Menü çubuğundaki Kısayol bölümünden değiştirilebilir. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | İpte ara. Menü çubuğundaki Kısayol bölümünden değiştirilebilir. |
@@ -201,7 +199,7 @@ Buradaki her görsel, simge dahil, `scripts/make-icon.swift` ve
 ---
 
 <sub>
-1. İlk açılışta Tendedero, ekran görüntülerinizi yönetmek isteyip istemediğinizi sorar. Kabul ederseniz kayan küçük resmi kapatır ve yeni görüntüleri kendi klasörüne kaydeder; bunlar Cmd+Shift+5 Seçenekler menüsünde de bulunan iki ayardır. Önceki ayarlarınız kaydedilir ve Tendedero kapandığında ya da seçenek menü çubuğundan kapatıldığında geri yüklenir. Bir uygulama tam ekranda çalışırken Tendedero otomatik olarak gizlenir.
+1. İlk açılışta Tendedero, ekran görüntülerinizi yönetmek isteyip istemediğinizi sorar. Kabul ederseniz kayan küçük resmi kapatır ve yeni görüntüleri Resimler › Tendedero klasörüne ya da menü çubuğundaki Ekran görüntüsü konumu bölümünde seçtiğiniz klasöre kaydeder; bunlar Cmd+Shift+5 Seçenekler menüsünde de bulunan iki ayardır. Önceki ayarlarınız kaydedilir ve Tendedero kapandığında ya da seçenek menü çubuğundan kapatıldığında geri yüklenir. Bir uygulama tam ekranda çalışırken Tendedero otomatik olarak gizlenir.
 </sub>
 
 <br>

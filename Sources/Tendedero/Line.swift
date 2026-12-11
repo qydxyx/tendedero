@@ -23,8 +23,17 @@ struct Pegged: Identifiable, Equatable {
     /// Hung from another app with Hang on Tendedero, rather than pinned
     /// from the photos that came and went. Always pinned.
     var byHand = false
+    /// When the file was last written, as the card shows it. A newer date
+    /// means it was edited in another app and the card is out of date.
+    var modified: Date?
     /// A screen recording rather than a screenshot.
     var isRecording: Bool { Tendedero.isRecording(url) }
+
+    init(url: URL, thumb: NSImage) {
+        self.url = url
+        self.thumb = thumb
+        modified = Note.modificationDate(url)
+    }
 
     static func == (a: Pegged, b: Pegged) -> Bool {
         a.id == b.id && a.falling == b.falling && a.flying == b.flying && a.kept == b.kept && a.byHand == b.byHand && a.held == b.held && a.thumb === b.thumb
@@ -48,7 +57,7 @@ final class Line: ObservableObject {
             guard revealed != oldValue else { return }
             gustWork?.cancel()
             gustWork = nil
-            if revealed { scheduleGust(); refreshNotes() }
+            if revealed { scheduleGust(); refreshEdited() }
         }
     }
 
@@ -64,15 +73,26 @@ final class Line: ObservableObject {
     /// the newest.
     @Published var scroll: CGFloat = 0
 
-    /// Keep on line, from the menu bar: how many photos the line keeps, or
-    /// nil for as many as fit across the screen.
-    nonisolated static let keepChoices = [25, 50, 100]
+    /// Keep on line, from the menu bar: how many photos the line keeps, from
+    /// 1 to 100, or nil for as many as fit across the screen. Earlier versions
+    /// offered only 25, 50 and 100, which read the same.
+    nonisolated static let keepRange = 1...100
     nonisolated static var keepOnLine: Int? {
         get {
             let n = UserDefaults.standard.integer(forKey: "keepOnLine")
-            return keepChoices.contains(n) ? n : nil
+            return keepRange.contains(n) ? n : nil
         }
         set { UserDefaults.standard.set(newValue ?? 0, forKey: "keepOnLine") }
+    }
+
+    /// What a full line does with its oldest photo, from Keep on line. Out of
+    /// the box it only leaves the line and the file stays in its folder, so
+    /// taking screenshot after screenshot never sends the first ones to the
+    /// Trash behind your back. On, a file from Tendedero's own folders goes
+    /// to the Trash, as before.
+    nonisolated static var trashesOverflow: Bool {
+        get { UserDefaults.standard.bool(forKey: "overflowToTrash") }
+        set { UserDefaults.standard.set(newValue, forKey: "overflowToTrash") }
     }
 
 
@@ -133,19 +153,23 @@ final class Line: ObservableObject {
     // MARK: Hanging and dropping
 
     @discardableResult
-    func hang(_ url: URL, quietly: Bool = false, flying: Bool = false) -> UUID? {
+    func hang(_ url: URL, quietly: Bool = false, flying: Bool = false, byHand: Bool = false) -> UUID? {
         guard !items.contains(where: { $0.url == url && !$0.falling }),
               let thumb = makeThumbnail(url) else { return nil }
         var item = Pegged(url: url, thumb: thumb)
         item.flying = flying
+        // Hung by hand, it is pinned from the start, among the pinned ones.
+        item.kept = byHand
+        item.byHand = byHand
         // The line moves anyway for a new photo, so the gaps close with it.
         sweepFallen()
-        items.append(item)
+        if byHand { items.insert(item, at: keptCount) } else { items.append(item) }
         scroll = 0
         // A full line lets the oldest photo fall off the far end. Only one: a
         // line hung on a wider screen keeps its length here instead of losing
-        // several photos to a single capture.
-        if liveCount > maxItems, let oldest = oldestLoose {
+        // several photos to a single capture. Never the one that just came:
+        // with as many pinned or held as the line keeps, it simply grows.
+        if liveCount > maxItems, let oldest = items.first(where: { !$0.falling && !$0.kept && !$0.held && $0.id != item.id }) {
             letGo(oldest.id)
         }
         save()
@@ -479,8 +503,7 @@ final class Line: ObservableObject {
     func isInInbox(_ id: UUID) -> Bool {
         guard let item = items.first(where: { $0.id == id }) else { return false }
         // Copied text and links are Tendedero's own files too.
-        return item.url.standardizedFileURL.path.hasPrefix(Inbox.folder.standardizedFileURL.path + "/")
-            || NoteFolder.contains(item.url)
+        return Inbox.isTemporaryFile(item.url) || NoteFolder.contains(item.url)
     }
 
     func isOnDesktop(_ id: UUID) -> Bool {
@@ -536,12 +559,22 @@ final class Line: ObservableObject {
         scroll = 0
     }
 
-    /// The oldest photo falling off a full line. Like the cross, a file from
-    /// Tendedero's folder goes to the Trash, or nothing would ever take it out
-    /// of that folder. If the Trash refuses it, it still leaves the line.
+    /// The oldest photo falling off a full line. A screenshot leaves the line
+    /// and its file stays where it is, unless the line is set to send
+    /// Tendedero's own files to the Trash. A copied image or note always goes
+    /// to the Trash, as before: what you copy can be private, and it would
+    /// otherwise pile up in a folder you never see. If the Trash refuses one,
+    /// it still leaves the line.
     private func letGo(_ id: UUID) {
-        if isInInbox(id), trash(id, quietly: true, step: nil) { return }
+        let copy = items.first { $0.id == id }.map { isCopy($0.url) } ?? false
+        if Self.trashesOverflow || copy, isInInbox(id), trash(id, quietly: true, step: nil) { return }
         drop(id, quietly: true)
+    }
+
+    /// Something Tendedero saved from the clipboard: a note, or a copied image
+    /// in its own folder.
+    private func isCopy(_ url: URL) -> Bool {
+        NoteFolder.contains(url) || (url.lastPathComponent.hasPrefix("Clipboard ") && Inbox.isTemporaryFile(url))
     }
 
     /// An exported screenshot keeps its macOS tag. Desktop watchers must
@@ -633,6 +666,7 @@ final class Line: ObservableObject {
         guard let i = items.firstIndex(where: { $0.url == url && !$0.falling }),
               let thumb = makeThumbnail(url) else { return }
         items[i].thumb = thumb
+        items[i].modified = Note.modificationDate(url)
         indexForSearch()
     }
 
@@ -643,14 +677,34 @@ final class Line: ObservableObject {
         QuickLook.shared.show(live.map(\.url), at: index)
     }
 
-    /// A note edited in another app shows its new words, on the line and
-    /// held in front of you.
-    func refreshNotes() {
-        for item in items where !item.falling && isText(item.url) {
-            guard let cached = Note.peek(item.url),
-                  let modified = Note.modificationDate(item.url), modified != cached.modified else { continue }
-            reloadThumbnail(for: item.url)
-            Held.reload(item.url)
+    /// A file edited in another app shows the new version, on the line and
+    /// held in front of you: a note its new words, a screenshot saved over
+    /// in Preview its new picture.
+    /// The dates are read off the main thread: a photo may live on a network
+    /// drive that is slow to answer. Only what changed is redrawn.
+    func refreshEdited() {
+        // A note is compared with the words last read, a photo with its card.
+        let known: [(URL, Date?, Bool)] = items.filter { !$0.falling }.map { item in
+            let text = isText(item.url)
+            return (item.url, text ? Note.peek(item.url)?.modified : item.modified, text)
+        }
+        guard !known.isEmpty else { return }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let changed = known.compactMap { url, before, text -> URL? in
+                guard let modified = Note.modificationDate(url) else { return nil }
+                // A note not read yet has nothing to compare with.
+                if text && before == nil { return nil }
+                return modified != before ? url : nil
+            }
+            guard !changed.isEmpty else { return }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    for url in changed {
+                        self?.reloadThumbnail(for: url)
+                        Held.reload(url)
+                    }
+                }
+            }
         }
     }
 
@@ -869,14 +923,7 @@ final class Line: ObservableObject {
             pin(hanging.id)
             return true
         }
-        guard let id = hang(url),
-              let i = items.firstIndex(where: { $0.id == id }) else { return false }
-        var item = items.remove(at: i)
-        item.kept = true
-        item.byHand = true
-        items.insert(item, at: keptCount)
-        save()
-        return true
+        return hang(url, byHand: true) != nil
     }
 
     // MARK: Holding
