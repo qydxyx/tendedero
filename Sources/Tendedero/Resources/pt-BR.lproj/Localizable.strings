@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Mova o Tendedero para a pasta Aplicativos e tente novamente.";
 "Keep on line" = "Manter no varal";
 "As many as fit" = "Quantas couberem";
-"%d photos" = "%d fotos";
 "Also watch folders" = "Monitorar também pastas";
 "Add Folder…" = "Adicionar Pasta…";
 "Watch" = "Monitorar";
@@ -42,7 +41,6 @@
 "Large" = "Grande";
 "Bring the line down" = "Baixar o varal";
 "When the pointer rests in the menu bar" = "Quando o ponteiro para na barra de menus";
-"When the pointer swipes down or up" = "Quando o ponteiro desliza para baixo ou para cima";
 "When something new hangs" = "Quando algo novo vai para o varal";
 "Over full screen apps" = "Sobre apps em tela cheia";
 "Hang what you copy" = "Pendurar o que você copia";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "Ampliar ao passar o ponteiro";
+
+/* Screenshot location */
+"Screenshot location" = "Local das capturas";
+"Choose Folder…" = "Escolher Pasta…";
+"Tendedero’s hidden folder" = "Pasta oculta do Tendedero";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "As capturas salvas em uma pasta escolhida por você continuam lá quando você as tira do varal.";
+"Could not use the screenshot folder" = "Não foi possível usar a pasta de capturas";
+"Choose a writable folder and try again." = "Escolha uma pasta com permissão de escrita e tente de novo.";
+
+/* Where the line comes down from */
+"Area" = "Área";
+"Middle of the menu bar" = "Centro da barra de menus";
+"Small middle" = "Centro estreito";
+"Whole menu bar" = "Toda a barra de menus";
+"Top left corner" = "Canto superior esquerdo";
+"Top right corner" = "Canto superior direito";
+"Tendedero icon only" = "Só o ícone do Tendedero";
+"Nowhere (shortcut only)" = "Em nenhum lugar (só pelo atalho)";
+"Leave out the notch" = "Excluir o entalhe";
+"Delay" = "Atraso";
+"Short wait" = "Curto";
+"Medium wait" = "Médio";
+"Long wait" = "Longo";
+"Very long wait" = "Muito longo";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Arraste pela barra para adicionar uma parte. Arraste uma parte ou suas pontas para mudá-la; clique nela e pressione Apagar para removê-la. Return para salvar, Esc para cancelar.";
+
+/* When the line is full */
+"When the line is full" = "Quando o varal estiver cheio";
+"Leave the oldest in its folder" = "Deixar a mais antiga na sua pasta";
+"Move the oldest to the Trash" = "Mover a mais antiga para o Lixo";
+
+/* Keep on line, your own number */
+"%d photos" = "%d fotos";
+"Custom…" = "Personalizado…";
+"How many photos the line keeps, from 1 to 100." = "Quantas fotos o varal guarda, de 1 a 100.";
+"OK" = "OK";
+"Cancel" = "Cancelar";
+
+/* Only on this desktop */
+"Only on this desktop" = "Só nesta mesa";

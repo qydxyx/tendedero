@@ -65,9 +65,7 @@ Leva o punteiro ao centro da barra de menús e a corda baixa. Apártao e desapar
 | Clic dereito e Suxeitar | Quítaa da corda e tena diante mentres traballas. Unha nota suxeita é texto que podes seleccionar. |
 | No Finder, clic dereito nunha imaxe ou nun ficheiro de texto e Pendurar en Tendedero | Pendúrao na corda, fixado. |
 | Deixar o punteiro nunha foto, con Ampliar ao pasar o punteiro activado | Míraa máis grande no centro da pantalla. |
-| Deixar o punteiro no centro da barra de menús | Baixa a corda nesa pantalla. |
-| Esvarar dous dedos cara abaixo na barra de menús | Baixa a corda nesa pantalla e déixaa aí. |
-| Esvarar dous dedos cara arriba na barra de menús | Recolle a corda. |
+| Deixar o punteiro no centro da barra de menús | Baixa a corda nesa pantalla. Escolle onde e canto agarda en Baixar a corda, na barra de menús. |
 | Facer clic en calquera sitio da barra de menús | Recolle a corda. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Amosa ou oculta a corda. Cámbiase en Atallo, na barra de menús. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Busca na corda. Cámbiase en Atallo, na barra de menús. |
@@ -203,7 +201,7 @@ por idioma. `swift scripts/check-strings.swift` avisa se falta algunha.
 ---
 
 <sub>
-1. A primeira vez que o abres, Tendedero ofrécese a encargarse das túas capturas. Se aceptas, desactiva a miniatura flotante e garda as capturas novas no seu propio cartafol; son dous axustes que tamén atoparás en Opcións de Cmd+Maiús+5. Os teus axustes anteriores gárdanse e volven ao seu sitio ao pechar Tendedero ou ao desactivar a opción dende a barra de menús. Mentres unha app está a pantalla completa, Tendedero ocúltase só.
+1. A primeira vez que o abres, Tendedero ofrécese a encargarse das túas capturas. Se aceptas, desactiva a miniatura flotante e garda as capturas novas en Imaxes › Tendedero, ou no cartafol que escollas en Localización das capturas, na barra de menús; son dous axustes que tamén atoparás en Opcións de Cmd+Maiús+5. Os teus axustes anteriores gárdanse e volven ao seu sitio ao pechar Tendedero ou ao desactivar a opción dende a barra de menús. Mentres unha app está a pantalla completa, Tendedero ocúltase só.
 </sub>
 
 <br>

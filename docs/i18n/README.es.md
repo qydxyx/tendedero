@@ -65,9 +65,7 @@ Lleva el puntero al centro de la barra de menús y la cuerda baja. Apártalo y d
 | Clic derecho y Sostener | Quítala de la cuerda y tenla delante mientras trabajas. Una nota sostenida es texto que puedes seleccionar. |
 | En el Finder, clic derecho en una imagen o un archivo de texto y Colgar en Tendedero | Cuélgalo en la cuerda, fijado. |
 | Dejar el puntero en una foto, con Ampliar al pasar el puntero activado | Mírala más grande en el centro de la pantalla. |
-| Dejar el puntero en el centro de la barra de menús | Baja la cuerda en esa pantalla. |
-| Deslizar dos dedos hacia abajo en la barra de menús | Baja la cuerda en esa pantalla y la deja ahí. |
-| Deslizar dos dedos hacia arriba en la barra de menús | Recoge la cuerda. |
+| Dejar el puntero en el centro de la barra de menús | Baja la cuerda en esa pantalla. Elige dónde y cuánto espera en Bajar la cuerda, en la barra de menús. |
 | Hacer clic en cualquier sitio de la barra de menús | Recoge la cuerda. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Muestra u oculta la cuerda. Se cambia en Atajo, en la barra de menús. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Busca en la cuerda. Se cambia en Atajo, en la barra de menús. |
@@ -203,7 +201,7 @@ Las traducciones están en `Sources/Tendedero/Resources`, con una carpeta
 ---
 
 <sub>
-1. La primera vez que lo abres, Tendedero te ofrece encargarse de tus capturas. Si aceptas, desactiva la miniatura flotante y guarda las capturas nuevas en su propia carpeta; son dos ajustes que también encontrarás en Opciones de Cmd+Mayús+5. Tus ajustes anteriores se guardan y vuelven a su sitio al cerrar Tendedero o al desactivar la opción desde la barra de menús. Mientras una app está a pantalla completa, Tendedero se oculta solo.
+1. La primera vez que lo abres, Tendedero te ofrece encargarse de tus capturas. Si aceptas, desactiva la miniatura flotante y guarda las capturas nuevas en Imágenes › Tendedero, o en la carpeta que elijas en Ubicación de las capturas, en la barra de menús; son dos ajustes que también encontrarás en Opciones de Cmd+Mayús+5. Tus ajustes anteriores se guardan y vuelven a su sitio al cerrar Tendedero o al desactivar la opción desde la barra de menús. Mientras una app está a pantalla completa, Tendedero se oculta solo.
 </sub>
 
 <br>

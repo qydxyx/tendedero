@@ -63,9 +63,7 @@ Rest the pointer in the middle of the menu bar and it glides down. Move away and
 | Right click, then Hold | Take it off the line and keep it in front of you while you work. A held note is text you can select. |
 | In Finder, right click an image or a text file, then Hang on Tendedero | Hang it on the line, pinned. |
 | Rest the pointer on a photo, with Zoom on hover on | See it larger in the middle of the screen. |
-| Rest the pointer in the middle of the menu bar | Bring the line down on that screen. |
-| Two-finger swipe down in the menu bar | Bring the line down on that screen, and keep it there. |
-| Two-finger swipe up in the menu bar | Put it away. |
+| Rest the pointer in the middle of the menu bar | Bring the line down on that screen. Choose where, and how long it waits, under Bring the line down in the menu bar. |
 | Click anything in the menu bar | Put it away. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Show or hide the line. Change it under Shortcut in the menu bar. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Search the line. Change it under Shortcut in the menu bar. |
@@ -167,6 +165,7 @@ Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 | File | Role |
 |:--|:--|
 | `AppDelegate.swift` | Menu bar, shortcut, revealing and tucking away the line |
+| `RevealArea.swift`, `RevealOverlay.swift` | Where in the menu bar the line comes down from, lit up while you choose, and drawing one of your own |
 | `LinePanel.swift` | The transparent strip along the top of the screen |
 | `LineView.swift` | The line and where each photo hangs |
 | `PeggedView.swift` | One photo or note: glass frame, clip, swing and breeze |
@@ -200,7 +199,7 @@ language. `swift scripts/check-strings.swift` checks that none is missing.
 ---
 
 <sub>
-1. On first launch, Tendedero offers to handle your screenshots. If you accept, it turns off the floating thumbnail and saves new screenshots to its own folder, two settings also found under Options in Cmd+Shift+5. Your previous settings are saved and restored when Tendedero quits or the option is turned off from the menu bar. Tendedero hides automatically while an app is in full screen.
+1. On first launch, Tendedero offers to handle your screenshots. If you accept, it turns off the floating thumbnail and saves new screenshots to Pictures › Tendedero, or to a folder you choose under Screenshot location in the menu bar, two settings also found under Options in Cmd+Shift+5. Your previous settings are saved and restored when Tendedero quits or the option is turned off from the menu bar. Tendedero hides automatically while an app is in full screen.
 </sub>
 
 <br>

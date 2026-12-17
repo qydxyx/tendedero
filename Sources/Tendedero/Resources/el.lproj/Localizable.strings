@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Μετακινήστε το Tendedero στον φάκελο Εφαρμογές και δοκιμάστε ξανά.";
 "Keep on line" = "Διατήρηση στο σχοινί";
 "As many as fit" = "Όσες χωρούν";
-"%d photos" = "%d φωτογραφίες";
 "Also watch folders" = "Παρακολούθηση επιπλέον φακέλων";
 "Add Folder…" = "Προσθήκη φακέλου…";
 "Watch" = "Παρακολούθηση";
@@ -42,7 +41,6 @@
 "Large" = "Μεγάλο";
 "Bring the line down" = "Κατέβασμα του σχοινιού";
 "When the pointer rests in the menu bar" = "Όταν ο δείκτης παραμένει στη γραμμή μενού";
-"When the pointer swipes down or up" = "When the pointer swipes down or up";
 "When something new hangs" = "Όταν κρεμιέται κάτι νέο";
 "Over full screen apps" = "Πάνω από εφαρμογές πλήρους οθόνης";
 "Hang what you copy" = "Κρέμασμα όσων αντιγράφετε";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "Μεγέθυνση κατά την κατάδειξη";
+
+/* Screenshot location */
+"Screenshot location" = "Τοποθεσία στιγμιοτύπων οθόνης";
+"Choose Folder…" = "Επιλογή φακέλου…";
+"Tendedero’s hidden folder" = "Κρυφός φάκελος του Tendedero";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Τα στιγμιότυπα που αποθηκεύονται σε φάκελο της επιλογής σας μένουν εκεί όταν τα κατεβάζετε από το σχοινί.";
+"Could not use the screenshot folder" = "Δεν ήταν δυνατή η χρήση του φακέλου στιγμιοτύπων";
+"Choose a writable folder and try again." = "Επιλέξτε έναν φάκελο με δικαίωμα εγγραφής και δοκιμάστε ξανά.";
+
+/* Where the line comes down from */
+"Area" = "Περιοχή";
+"Middle of the menu bar" = "Κέντρο της γραμμής μενού";
+"Small middle" = "Στενό κέντρο";
+"Whole menu bar" = "Όλη η γραμμή μενού";
+"Top left corner" = "Πάνω αριστερή γωνία";
+"Top right corner" = "Πάνω δεξιά γωνία";
+"Tendedero icon only" = "Μόνο το εικονίδιο του Tendedero";
+"Nowhere (shortcut only)" = "Πουθενά (μόνο με συντόμευση)";
+"Leave out the notch" = "Εξαίρεση της εγκοπής";
+"Delay" = "Καθυστέρηση";
+"Short wait" = "Σύντομη";
+"Medium wait" = "Μέτρια";
+"Long wait" = "Μεγάλη";
+"Very long wait" = "Πολύ μεγάλη";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Σύρετε κατά μήκος της γραμμής για να προσθέσετε ένα τμήμα. Σύρετε ένα τμήμα ή τα άκρα του για να το αλλάξετε· κάντε κλικ σε αυτό και πατήστε Delete για να το αφαιρέσετε. Return για αποθήκευση, Esc για ακύρωση.";
+
+/* When the line is full */
+"When the line is full" = "Όταν το σχοινί γεμίσει";
+"Leave the oldest in its folder" = "Η παλαιότερη μένει στον φάκελό της";
+"Move the oldest to the Trash" = "Μετακίνηση της παλαιότερης στον Κάδο";
+
+/* Keep on line, your own number */
+"%d photos" = "%d φωτογραφίες";
+"Custom…" = "Προσαρμογή…";
+"How many photos the line keeps, from 1 to 100." = "Πόσες φωτογραφίες κρατά το σχοινί, από 1 έως 100.";
+"OK" = "OK";
+"Cancel" = "Ακύρωση";
+
+/* Only on this desktop */
+"Only on this desktop" = "Μόνο σε αυτήν την επιφάνεια εργασίας";

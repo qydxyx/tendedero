@@ -65,9 +65,7 @@ Posez le pointeur au milieu de la barre des menus et la corde descend. Éloignez
 | Clic droit, puis Garder en main | Décrochez-la et gardez-la devant vous pendant que vous travaillez. Une note gardée en main est du texte que vous pouvez sélectionner. |
 | Dans le Finder, clic droit sur une image ou un fichier texte, puis Accrocher dans Tendedero | Accrochez-le à la corde, épinglé. |
 | Poser le pointeur sur une photo, avec Agrandir au survol activé | L’affiche en plus grand au milieu de l’écran. |
-| Poser le pointeur au milieu de la barre des menus | Fait descendre la corde sur cet écran. |
-| Balayer vers le bas à deux doigts dans la barre des menus | Fait descendre la corde sur cet écran et la laisse. |
-| Balayer vers le haut à deux doigts dans la barre des menus | Range la corde. |
+| Poser le pointeur au milieu de la barre des menus | Fait descendre la corde sur cet écran. Choisissez où et après combien de temps dans Faire descendre la corde, dans la barre des menus. |
 | Cliquer n’importe où dans la barre des menus | La range. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | Affiche ou masque la corde. Modifiable dans Raccourci, dans la barre des menus. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | Recherche sur la corde. Modifiable dans Raccourci, dans la barre des menus. |
@@ -204,7 +202,7 @@ Les traductions se trouvent dans `Sources/Tendedero/Resources`, un dossier
 ---
 
 <sub>
-1. Au premier lancement, Tendedero propose de gérer vos captures d’écran. Si vous acceptez, il désactive la vignette flottante et enregistre les nouvelles captures dans son propre dossier, deux réglages que l’on trouve aussi dans Options de Cmd+Maj+5. Vos réglages précédents sont conservés et rétablis quand vous quittez Tendedero ou désactivez l’option depuis la barre des menus. Tendedero se masque automatiquement quand une app est en plein écran.
+1. Au premier lancement, Tendedero propose de gérer vos captures d’écran. Si vous acceptez, il désactive la vignette flottante et enregistre les nouvelles captures dans Images › Tendedero, ou dans le dossier que vous choisissez sous Emplacement des captures dans la barre des menus, deux réglages que l’on trouve aussi dans Options de Cmd+Maj+5. Vos réglages précédents sont conservés et rétablis quand vous quittez Tendedero ou désactivez l’option depuis la barre des menus. Tendedero se masque automatiquement quand une app est en plein écran.
 </sub>
 
 <br>

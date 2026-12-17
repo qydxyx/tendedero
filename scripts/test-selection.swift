@@ -5,7 +5,12 @@ import UniformTypeIdentifiers
 // Compiled with the production views and model, without AppDelegate or
 // Inbox's screenshot-settings code. All files and preferences are isolated;
 // copying uses a private pasteboard. Nothing watches the user's screenshots.
-enum Inbox { static var folder: URL! }
+enum Inbox {
+    static var folder: URL!
+    static func isTemporaryFile(_ url: URL) -> Bool {
+        url.standardizedFileURL.path.hasPrefix(folder.standardizedFileURL.path + "/")
+    }
+}
 
 struct CheckFailed: Error { let message: String }
 
@@ -116,10 +121,13 @@ struct CheckFailed: Error { let message: String }
 
         let menu = try grab(a).menuProvider()
         let titles = menu.items.map(\.title)
+        // b is not selected: its own menu, which takes everything down too.
+        let single = try grab(b).menuProvider().items.map(\.title)
+        try check(single.contains("Take everything down"), "A single photo's menu takes everything down")
         try check(titles.contains("2 selected"), "Selection menu states how many photos it affects")
         try check(["Copy", "Open", "Show in Finder", "Share…", "Pin", "Save to Desktop (inbox or Desktop only)", "Take down"].allSatisfy(titles.contains),
                   "Selection menu exposes the requested batch actions")
-        try check(["Quick Look", "Hold", "Markup", "Move to Trash", "Take down everything to the left"].allSatisfy { !titles.contains($0) },
+        try check(["Quick Look", "Hold", "Markup", "Move to Trash", "Take down everything to the left", "Take everything down"].allSatisfy { !titles.contains($0) },
                   "Single-photo editors and unrelated removal actions are absent from the selection menu")
         try check(menu.items.first { $0.title == "Save to Desktop (inbox or Desktop only)" }?.isEnabled == false, "External originals cannot be moved by Save to Desktop")
         line.clearSelection()
@@ -341,7 +349,78 @@ struct CheckFailed: Error { let message: String }
         eviction.toggleSelection(oldest)
         _ = eviction.hang(c, quietly: true)
         try check(eviction.selectedIDs.isEmpty && FileManager.default.fileExists(atPath: a.path), "Capacity eviction clears stale selection without deleting an external file")
+
+        // Keep on line reads what earlier versions saved the same way: 0 is as
+        // many as fit, and 25, 50 and 100 stay themselves. Any number up to
+        // 100 is a choice now; anything else falls back to as many as fit.
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: "keepOnLine")
+        var readings: [Int?] = []
+        for stored in [0, 25, 50, 100, 1, 37, 101, -3] {
+            defaults.set(stored, forKey: "keepOnLine")
+            readings.append(Line.keepOnLine)
+        }
+        defaults.set(saved, forKey: "keepOnLine")
+        try check(readings == [nil, 25, 50, 100, 1, 37, nil, nil], "Keep on line reads earlier settings unchanged and any number from 1 to 100")
+
+        // A full line lets its oldest screenshot go, but out of the box the
+        // file stays in Tendedero's folder.
+        let overflow = self.line()
+        overflow.maxItems = 2
+        let first = try png("Overflow 1.png", in: Inbox.folder)
+        let firstID = overflow.hang(first, quietly: true)!
+        _ = overflow.hang(try png("Overflow 2.png", in: Inbox.folder), quietly: true)
+        _ = overflow.hang(try png("Overflow 3.png", in: Inbox.folder), quietly: true)
+        try check(!overflow.items.contains { $0.id == firstID && !$0.falling } && FileManager.default.fileExists(atPath: first.path),
+                  "A full line keeps the file of the screenshot it lets go")
+
+        // A copied image is private: off a full line, it goes to the Trash.
+        let copies = self.line()
+        copies.maxItems = 1
+        let copied = try png("Clipboard 2026-12-08 at 00.00.00.png", in: Inbox.folder)
+        _ = copies.hang(copied, quietly: true)
+        _ = copies.hang(try png("Overflow 4.png", in: Inbox.folder), quietly: true)
+        try check(!FileManager.default.fileExists(atPath: copied.path), "A full line sends a copied image it lets go to the Trash")
+
+        // As many pinned as the line keeps: what comes next still hangs.
+        let pinnedFull = self.line()
+        pinnedFull.maxItems = 1
+        let pinnedID = pinnedFull.hang(try png("Pinned 1.png"), quietly: true)!
+        pinnedFull.pin(pinnedID, quietly: true)
+        let newID = pinnedFull.hang(try png("New on a pinned line.png"), quietly: true)!
+        try check(pinnedFull.items.contains { $0.id == newID && !$0.falling },
+                  "A photo that just came never falls off a line full of pinned ones")
+        try check(pinnedFull.hangKept(try png("Hung by hand.png")) && pinnedFull.items.filter { !$0.falling && $0.byHand }.count == 1,
+                  "Hang on Tendedero pins a photo even on a full line")
         try checkDesktopCopies()
+        try checkEditedElsewhere()
+    }
+
+    /// Preview saves over a file by writing a new one and renaming it into
+    /// place. The card on the line has to show the new picture.
+    func checkEditedElsewhere() throws {
+        let fm = FileManager.default
+        let original = try png("Edited.png")
+        let line = self.line()
+        let id = line.hang(original, quietly: true)!
+        let before = line.items.first { $0.id == id }!.thumb
+        line.refreshEdited(); pump(0.4)
+        try check(line.items.first { $0.id == id }!.thumb === before, "An untouched photo keeps its card")
+        let context = CGContext(data: nil, width: 140, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setFillColor(CGColor(red: 0.9, green: 0.1, blue: 0.1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 140, height: 240))
+        let temporary = root.appendingPathComponent(".Edited.png.sb-temp")
+        let output = CGImageDestinationCreateWithURL(temporary as CFURL, UTType.png.identifier as CFString, 1, nil)!
+        CGImageDestinationAddImage(output, context.makeImage()!, nil)
+        guard CGImageDestinationFinalize(output) else { throw CheckFailed(message: "Could not write fixture") }
+        try fm.setAttributes([.modificationDate: Date().addingTimeInterval(5)], ofItemAtPath: temporary.path)
+        _ = try fm.replaceItemAt(original, withItemAt: temporary)
+        line.refreshEdited(); pump(0.4)
+        let after = line.items.first { $0.id == id }!.thumb
+        try check(after !== before && after.size.height > after.size.width, "A photo saved over in another app shows the new picture")
+        line.refreshEdited(); pump(0.4)
+        try check(line.items.first { $0.id == id }!.thumb === after, "A photo is read again only once per edit")
     }
 
     func checkDesktopCopies() throws {
@@ -517,6 +596,9 @@ struct CheckFailed: Error { let message: String }
             if i < 6 { line.pin(id, quietly: true) }
         }
         show(line)
+        // Only cards on screen take clicks; those scrolled out of view have no
+        // hit region, before or after.
+        let onScreen = line.hitRects.count
         let content = window.contentView!
         window.contentView = NSView()
         let replacement = LinePanel(content: content)
@@ -525,7 +607,8 @@ struct CheckFailed: Error { let message: String }
         pump(0.3)
         try check(line.items.count == 9 && line.pinnedLead == 6,
                   "Reattaching a scrolling line preserves all photos and pins without crashing")
-        try check(line.hitRects.count == 9, "Cards regain hit regions after the window width is restored")
+        try check(onScreen > 0 && onScreen < 9 && line.hitRects.count == onScreen,
+                  "Cards on screen regain hit regions after the window width is restored")
         replacement.orderOut(nil)
     }
 

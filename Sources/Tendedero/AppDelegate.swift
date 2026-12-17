@@ -40,6 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// A new screenshot shows itself for a moment, then tucks away.
     private var peekUntil = Date.distantPast
     private var hotZoneSince: Date?
+    /// Where the pointer settled in the reveal area. Moving off it starts the
+    /// wait again, so passing through on the way to a tab does not count.
+    private var hotZoneAnchor: NSPoint?
+    /// Handle screenshots is on, but its folder could not be used at launch.
+    private var inboxUnavailable = false
+    /// When the line, while down, last looked for Mission Control.
+    private var missionControlCheckedAt = Date.distantPast
     /// After a click in the menu bar the line stays up there hidden until the
     /// pointer leaves the menu bar, so it does not come back over a menu.
     private var menuBarSuppressed = false
@@ -85,12 +92,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.placeOnScreen()
         updateCapacity()
 
-        if Inbox.isEnabled { Inbox.apply() }
+        RevealPreview.shared.geometry = { [weak self] area, screen, leavingOutNotch in
+            (Self.menuBarBand(of: screen), self?.revealRects(area, on: screen, leavingOutNotch: leavingOutNotch) ?? [])
+        }
+
+        // Before the first-launch offer, which marks the install as used.
+        Inbox.settle()
+        if Inbox.isEnabled {
+            do {
+                try Inbox.apply()
+            } catch {
+                // The folder may be on a drive that is not there yet. Left
+                // off for this session only; the next launch tries again.
+                Inbox.restore()
+                inboxUnavailable = true
+                DispatchQueue.main.async { [weak self] in self?.showScreenshotFolderError(error) }
+            }
+        }
         restoreSettingsOnTermination()
         startWatcher()
         clipboardWatcher = ClipboardWatcher { [weak self] url in self?.hangCapture(url) }
         if ClipboardWatcher.isEnabled { clipboardWatcher.start() }
-        noteWatcher = NoteWatcher { [weak self] in self?.line.refreshNotes() }
+        // A note edited elsewhere shows its new words; one deleted leaves the line.
+        noteWatcher = NoteWatcher { [weak self] in
+            self?.line.prune()
+            self?.line.refreshEdited()
+        }
         noteWatcher.start()
 
         registerShortcut()
@@ -198,7 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watcher?.stop()
         watcher = ScreenshotWatcher(
             onNew: { [weak self] url in self?.hangCapture(url, screenshot: true) },
-            onChange: { [weak self] in self?.line.prune() })
+            onChange: { [weak self] in self?.line.prune(); self?.line.refreshEdited() })
         watcher.start()
         folderWatchers.forEach { $0.stop() }
         folderWatchers = []
@@ -208,9 +235,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let extra = ScreenshotWatcher(
                 folder: folder, anyImage: true,
                 onNew: { [weak self] url in self?.hangCapture(url) },
-                onChange: { [weak self] in self?.line.prune() })
+                onChange: { [weak self] in self?.line.prune(); self?.line.refreshEdited() })
             extra.start()
             folderWatchers.append(extra)
+        }
+        // Copied images are saved in Tendedero's hidden folder, which is not
+        // watched once screenshots go elsewhere. It is watched for what leaves
+        // it, so a copied image deleted by hand leaves the line too; what
+        // arrives there was already hung from the clipboard.
+        let watched = ([watcher.folder] + Self.extraFolders).map { $0.standardizedFileURL.path }
+        if !watched.contains(Inbox.privateFolder.standardizedFileURL.path) {
+            // There before the first copy, so there is a folder to watch.
+            try? FileManager.default.createDirectory(at: Inbox.privateFolder, withIntermediateDirectories: true)
+            let copies = ScreenshotWatcher(
+                folder: Inbox.privateFolder, anyImage: true,
+                onNew: { _ in },
+                onChange: { [weak self] in self?.line.prune() })
+            copies.start()
+            folderWatchers.append(copies)
         }
     }
 
@@ -253,9 +295,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func setInbox(_ on: Bool) {
+        if on {
+            do {
+                try Inbox.apply()
+            } catch {
+                showScreenshotFolderError(error)
+                return
+            }
+        } else {
+            Inbox.restore()
+        }
         Inbox.isEnabled = on
-        if on { Inbox.apply() } else { Inbox.restore() }
+        inboxUnavailable = false
         startWatcher()
+    }
+
+    private func chooseScreenshotFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = Inbox.folder
+        panel.message = L("Screenshots saved in a folder you choose stay there when you take them off the line.")
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        setScreenshotFolder(url)
+    }
+
+    private func setScreenshotFolder(_ url: URL?) {
+        do {
+            try Inbox.selectFolder(url)
+            if Inbox.isEnabled { startWatcher() }
+        } catch {
+            showScreenshotFolderError(error)
+        }
+    }
+
+    private func showScreenshotFolderError(_ error: Error) {
+        let alert = NSAlert()
+        alert.messageText = L("Could not use the screenshot folder")
+        alert.informativeText = L("Choose a writable folder and try again.") + "\n\n" + error.localizedDescription
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     /// Asked once. Changing system settings is the user's call, never ours.
@@ -499,8 +581,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Decides whether the panel is ordered in at all: something to show,
     /// and no full screen app on that screen unless you asked for the line.
     private func refresh() {
-        let blocked = !openedOnPurpose && (panel.screen.map(FullScreen.blocksLine(on:))
-            ?? LinePanel.screenUnderPointer().map(FullScreen.blocksLine(on:)) ?? false)
+        // Opened on purpose, with the shortcut or the menu, it comes down on
+        // any desktop and over full screen apps too.
+        let screen = panel.screen ?? LinePanel.screenUnderPointer()
+        let blocked = !openedOnPurpose
+            && (screen.map { FullScreen.blocksLine(on: $0) || OneDesktop.blocksLine(on: $0) } ?? false)
         if wanted && !blocked {
             present()
         } else {
@@ -663,8 +748,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// How long the cursor rests against the top edge before the line comes
     /// down. Short enough to feel instant, long enough that a quick trip to
     /// the menu bar does not trigger it.
-    private static let revealDelay: TimeInterval = 0.25
-
     /// The menu bar strip at the top of a screen. With an auto-hiding menu
     /// bar the visible frame reaches the top, so the system thickness is used.
     static func menuBarBand(of screen: NSScreen) -> NSRect {
@@ -673,13 +756,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return NSRect(x: screen.frame.minX, y: screen.frame.maxY - h, width: screen.frame.width, height: h)
     }
 
-    /// The part of the menu bar that brings the line down: the middle third,
-    /// so the menus on the left and the icons on the right stay easy to reach.
-    static func revealBand(of screen: NSScreen) -> NSRect {
-        let bar = menuBarBand(of: screen)
-        let width = bar.width / 3
-        return NSRect(x: bar.midX - width / 2, y: bar.minY, width: width, height: bar.height)
+    /// Whether Mission Control is open. There is no API for it, but while it
+    /// is, the system's WindowManager covers each screen with a window on
+    /// level 19, which it has at no other time. Owner, level and size need no
+    /// permission to read, unlike window titles. Asked only when the line is
+    /// about to come down and, twice a second, while it is down.
+    static var missionControlIsOpen: Bool {
+        guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]] else { return false }
+        // Both its shield over the screen, on level 19, and its row of
+        // desktops along the top, on level 14: Stage Manager and the other
+        // things WindowManager draws do not show the two together.
+        func shows(level: Int, minHeight: CGFloat) -> Bool {
+            windows.contains { window in
+                guard window[kCGWindowOwnerName as String] as? String == "WindowManager",
+                      window[kCGWindowLayer as String] as? Int == level,
+                      let bounds = window[kCGWindowBounds as String] as? [String: CGFloat] else { return false }
+                return (bounds["Width"] ?? 0) >= 400 && (bounds["Height"] ?? 0) >= minHeight
+            }
+        }
+        return shows(level: 19, minHeight: 300) && shows(level: 14, minHeight: 40)
     }
+
+    /// The camera housing, on screens that have one. Never part of the area.
+    static func notch(of screen: NSScreen) -> NSRect? {
+        guard var left = screen.auxiliaryTopLeftArea, var right = screen.auxiliaryTopRightArea else { return nil }
+        // Given relative to the screen on some systems, in global coordinates
+        // on others. The area left of the notch starts at the screen's left edge.
+        if abs(left.minX - screen.frame.minX) > 1 {
+            left = left.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY)
+            right = right.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY)
+        }
+        guard right.minX > left.maxX else { return nil }
+        let bar = menuBarBand(of: screen)
+        return NSRect(x: left.maxX, y: bar.minY, width: right.minX - left.maxX, height: bar.height)
+    }
+
+    /// The parts of a screen's menu bar that bring the line down with `area`,
+    /// leaving the notch out as set, or as asked for a preview.
+    func revealRects(_ area: RevealArea, on screen: NSScreen, leavingOutNotch: Bool? = nil) -> [NSRect] {
+        area.rects(bar: Self.menuBarBand(of: screen),
+                   notch: (leavingOutNotch ?? RevealArea.leavesOutNotch) ? Self.notch(of: screen) : nil,
+                   icon: statusItem?.button?.window?.frame)
+    }
+
 
     /// A click anywhere in the top bar of any screen, a menu or an icon, puts the line away.
     private func watchMenuBarClicks() {
@@ -760,7 +880,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let screenUnderPointer = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
         let inMenuBar = screenUnderPointer.map { NSMouseInRect(mouse, Self.menuBarBand(of: $0), false) } ?? false
         if !inMenuBar { menuBarSuppressed = false }
-        let inRevealBand = screenUnderPointer.map { NSMouseInRect(mouse, Self.revealBand(of: $0), false) } ?? false
+        let inRevealBand = screenUnderPointer.map { screen in
+            revealRects(RevealArea.current, on: screen).contains { NSMouseInRect(mouse, $0, false) }
+        } ?? false
 
         guard isRevealed else {
             holdPutBackKey(false)
@@ -774,11 +896,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // An empty line stays up there: only the shortcut, a swipe, and
             // the menu bring it down on purpose.
             if line.liveCount > 0, Self.opensFromMenuBar, let screen = screenUnderPointer,
-               inRevealBand, !menuBarSuppressed, !FullScreen.blocksLine(on: screen) {
+               inRevealBand, !menuBarSuppressed, !AreaEditor.isOpen {
+                // The wait counts only while the pointer rests: moving on
+                // starts it again.
+                if let anchor = hotZoneAnchor, hypot(mouse.x - anchor.x, mouse.y - anchor.y) > RevealArea.stillness {
+                    hotZoneSince = nil
+                }
+                if hotZoneSince == nil { hotZoneAnchor = mouse }
                 let since = hotZoneSince ?? now
                 hotZoneSince = since
-                if now.timeIntervalSince(since) >= Self.revealDelay {
+                guard now.timeIntervalSince(since) >= RevealArea.delay else { return }
+                // Asked of the window server only once the wait is over, not
+                // thirty times a second: a full screen app, another desktop or
+                // Mission Control start the wait again instead.
+                if FullScreen.blocksLine(on: screen) || OneDesktop.blocksLine(on: screen) || Self.missionControlIsOpen {
+                    hotZoneSince = now
+                } else {
                     hotZoneSince = nil
+                    hotZoneAnchor = nil
                     if panel.screen != screen {
                         panel.placeOnScreen()
                         updateCapacity()
@@ -790,6 +925,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 hotZoneSince = nil
             }
             return
+        }
+
+        // Mission Control has the top of the screen to itself: its row of
+        // desktops is up there. Opened with the line down, the line goes up.
+        if now.timeIntervalSince(missionControlCheckedAt) >= 0.5 {
+            missionControlCheckedAt = now
+            if Self.missionControlIsOpen {
+                pinned = false
+                setRevealed(false)
+                return
+            }
         }
 
         updateMousePassThrough(mouse)
@@ -856,13 +1002,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !GrabView.isDragging else { return }
         let local = panel.convertPoint(fromScreen: mouse)
         let flipped = CGPoint(x: local.x, y: panel.frame.height - local.y)
-        var overPhoto = line.hitRects.values.contains { $0.insetBy(dx: -4, dy: -4).contains(flipped) }
-        // A line longer than the screen also takes the band the photos hang
-        // in, gaps included, so a swipe anywhere along it moves it.
-        if !overPhoto, line.items.count > line.visibleCount, Line.keepOnLine != nil {
-            let band = line.hitRects.values.reduce(CGRect.null) { $0.union($1) }
-            overPhoto = !band.isNull && flipped.y >= band.minY - 4 && flipped.y <= band.maxY + 4
-        }
+        let overPhoto = line.hitRects.values.contains { $0.insetBy(dx: -4, dy: -4).contains(flipped) }
         if panel.ignoresMouseEvents == overPhoto {
             panel.ignoresMouseEvents = !overPhoto
         }
@@ -1099,6 +1239,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Keep on line's own number, from 1 to 100: a field with arrows, as in
+    /// any dialog that asks for a number. Starts from the number in use.
+    private func askKeep() {
+        let alert = NSAlert()
+        alert.messageText = L("Keep on line")
+        alert.informativeText = L("How many photos the line keeps, from 1 to 100.")
+        alert.addButton(withTitle: L("OK"))
+        alert.addButton(withTitle: L("Cancel"))
+        if let icon = NSImage(named: "Tendedero") ?? NSApp.applicationIconImage { alert.icon = icon }
+
+        let range = Line.keepRange
+        let formatter = NumberFormatter()
+        formatter.allowsFloats = false
+        formatter.minimum = NSNumber(value: range.lowerBound)
+        formatter.maximum = NSNumber(value: range.upperBound)
+        let field = NSTextField(frame: NSRect(x: 0, y: 2, width: 60, height: 22))
+        field.formatter = formatter
+        field.alignment = .right
+        field.integerValue = Line.keepOnLine ?? 25
+        let stepper = NSStepper(frame: NSRect(x: 64, y: 0, width: 19, height: 26))
+        stepper.minValue = Double(range.lowerBound)
+        stepper.maxValue = Double(range.upperBound)
+        stepper.integerValue = field.integerValue
+        stepper.valueWraps = false
+        // The arrows and the field follow each other.
+        let link = StepperLink(field: field, stepper: stepper)
+        stepper.target = link
+        stepper.action = #selector(StepperLink.stepped)
+        field.delegate = link
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: 84, height: 26))
+        box.addSubview(field)
+        box.addSubview(stepper)
+        alert.accessoryView = box
+        alert.window.initialFirstResponder = field
+
+        // In front, so the field takes the keys.
+        NSApp.activate(ignoringOtherApps: true)
+        let answer = alert.runModal()
+        withExtendedLifetime(link) {}
+        // An empty field, or one the formatter refused, changes nothing.
+        guard answer == .alertFirstButtonReturn, let number = field.objectValue as? NSNumber else { return }
+        setKeep(min(max(number.intValue, range.lowerBound), range.upperBound))
+    }
+
     private func setKeep(_ n: Int?) {
         guard n != Line.keepOnLine else { return }
         Line.keepOnLine = n
@@ -1118,7 +1302,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let usable = panel.frame.width - 200
         let fits = max(3, min(12, Int(usable / Layout.spacing)))
         line.visibleCount = fits
-        line.maxItems = max(fits, Line.keepOnLine ?? fits)
+        // Fewer than fit is a choice too: five means five.
+        line.maxItems = Line.keepOnLine ?? fits
+    }
+
+    // MARK: Where the line comes down from
+
+    private static func title(of area: RevealArea) -> String {
+        switch area {
+        case .middle: return L("Middle of the menu bar")
+        case .smallMiddle: return L("Small middle")
+        case .whole: return L("Whole menu bar")
+        case .topLeft: return L("Top left corner")
+        case .topRight: return L("Top right corner")
+        case .icon: return L("Tendedero icon only")
+        case .custom: return L("Custom…")
+        }
+    }
+
+    /// Custom…, an area drawn over the menu bar of the screen in use. Once it is kept, the
+    /// drawn area is the one in use.
+    private func drawArea() {
+        guard let screen = LinePanel.screenUnderPointer() else { return }
+        let bar = Self.menuBarBand(of: screen)
+        // From the drawn area if there is one, else from the area in use.
+        let start = (RevealArea.drawn ?? RevealArea.current).spans(bar: bar)
+        // Once the menu has closed, so the editor takes the keys.
+        DispatchQueue.main.async {
+            let bars = NSScreen.screens.map { AreaEditor.Bar(screen: $0, bar: Self.menuBarBand(of: $0), notch: Self.notch(of: $0)) }
+            AreaEditor.leavesOutNotch = RevealArea.leavesOutNotch
+            AreaEditor.open(bars: bars, on: screen, spans: start) { spans in
+                RevealArea.current = .custom(spans)
+                AppDelegate.opensFromMenuBar = true
+                RevealPreview.shared.show(RevealArea.current)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { RevealPreview.shared.hide() }
+            }
+        }
     }
 
     // MARK: Menu bar
@@ -1171,17 +1390,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         searchItem.isEnabled = line.liveCount > 0
         menu.addItem(searchItem)
 
-        let putBackItem = ClosureMenuItem(L("Put back"), key: "z") { [weak self] in
-            self?.putBack()
-        }
-        putBackItem.isEnabled = line.canPutBack
-        menu.addItem(putBackItem)
-
         let clearItem = ClosureMenuItem(L("Take everything down")) { [weak self] in
             self?.line.clear()
         }
         clearItem.isEnabled = line.liveCount > 0
         menu.addItem(clearItem)
+
+        let putBackItem = ClosureMenuItem(L("Put back"), key: "z") { [weak self] in
+            self?.putBack()
+        }
+        putBackItem.isEnabled = line.canPutBack
+        menu.addItem(putBackItem)
 
         if !Held.heldIDs.isEmpty {
             menu.addItem(ClosureMenuItem(L("Hang everything back")) { Held.hangEverythingBack() })
@@ -1190,18 +1409,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Where screenshots and other images come from, together.
         menu.addItem(.separator())
         menu.addItem(.sectionHeader(title: L("Screenshots")))
+        let handling = Inbox.isEnabled && !inboxUnavailable
         let inbox = ClosureMenuItem(L("Handle screenshots")) { [weak self] in
-            self?.setInbox(!Inbox.isEnabled)
+            self?.setInbox(!handling)
         }
-        inbox.state = Inbox.isEnabled ? .on : .off
+        inbox.state = handling ? .on : .off
         inbox.toolTip = L("Screenshots hang instantly and skip the Desktop")
         menu.addItem(inbox)
-        let copyItem = ClosureMenuItem(L("Copy each screenshot")) {
-            AppDelegate.copiesScreenshots.toggle()
+
+        // Where screenshots are saved. Pictures/Tendedero, the hidden folder
+        // only for whoever already had it, or a folder of your own.
+        let locationItem = NSMenuItem(title: L("Screenshot location"), action: nil, keyEquivalent: "")
+        let locations = NSMenu()
+        let fm = FileManager.default
+        let pictures = fm.displayName(atPath: Inbox.defaultFolder.deletingLastPathComponent().path)
+        let ownItem = ClosureMenuItem("\(pictures) › Tendedero") { [weak self] in
+            self?.setScreenshotFolder(nil)
         }
-        copyItem.state = Self.copiesScreenshots ? .on : .off
-        copyItem.toolTip = L("Each new screenshot goes to the clipboard as it hangs")
-        menu.addItem(copyItem)
+        ownItem.state = Inbox.folder.standardizedFileURL == Inbox.defaultFolder.standardizedFileURL ? .on : .off
+        ownItem.toolTip = Inbox.defaultFolder.path
+        locations.addItem(ownItem)
+        if Inbox.folder.standardizedFileURL == Inbox.privateFolder.standardizedFileURL {
+            let hidden = NSMenuItem(title: L("Tendedero’s hidden folder"), action: nil, keyEquivalent: "")
+            hidden.state = .on
+            hidden.toolTip = Inbox.privateFolder.path
+            locations.addItem(hidden)
+        }
+        if let custom = Inbox.customFolder {
+            let selected = NSMenuItem(title: fm.displayName(atPath: custom.path), action: nil, keyEquivalent: "")
+            selected.state = .on
+            selected.toolTip = custom.path
+            locations.addItem(selected)
+        }
+        locations.addItem(.separator())
+        locations.addItem(ClosureMenuItem(L("Choose Folder…")) { [weak self] in self?.chooseScreenshotFolder() })
+        locationItem.submenu = locations
+        menu.addItem(locationItem)
+
+        menu.addItem(ClosureMenuItem(L("Open screenshots folder")) { [weak self] in
+            guard let self else { return }
+            NSWorkspace.shared.open(self.watcher.folder)
+        })
 
         let folderItem = NSMenuItem(title: L("Also watch folders"), action: nil, keyEquivalent: "")
         let folderMenu = NSMenu()
@@ -1231,10 +1479,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         folderItem.submenu = folderMenu
         menu.addItem(folderItem)
 
-        menu.addItem(ClosureMenuItem(L("Open screenshots folder")) { [weak self] in
-            guard let self else { return }
-            NSWorkspace.shared.open(self.watcher.folder)
-        })
+        let copyItem = ClosureMenuItem(L("Copy each screenshot")) {
+            AppDelegate.copiesScreenshots.toggle()
+        }
+        copyItem.state = Self.copiesScreenshots ? .on : .off
+        copyItem.toolTip = L("Each new screenshot goes to the clipboard as it hangs")
+        menu.addItem(copyItem)
 
         // What you copy, in a section of its own: each kind is its own choice.
         menu.addItem(.separator())
@@ -1257,27 +1507,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let bringDown = NSMenuItem(title: L("Bring the line down"), action: nil, keyEquivalent: "")
         let options = NSMenu()
-        let hover = ClosureMenuItem(L("When the pointer rests in the menu bar")) {
-            AppDelegate.opensFromMenuBar.toggle()
-        }
-        hover.state = Self.opensFromMenuBar ? .on : .off
-        options.addItem(hover)
-        let swipe = ClosureMenuItem(L("When the pointer swipes down or up")) {
-            AppDelegate.swipeFromMenuBar.toggle()
-        }
-        swipe.state = Self.swipeFromMenuBar ? .on : .off
-        options.addItem(swipe)
+        // When it comes down: something new, then the pointer.
         let peek = ClosureMenuItem(L("When something new hangs")) {
             AppDelegate.peeksAtNew.toggle()
         }
         peek.state = Self.peeksAtNew ? .on : .off
         options.addItem(peek)
+
+        // Resting the pointer: where in the menu bar, lit up on the bar itself
+        // while the menu is open, and how long. Nowhere turns it off.
+        let rests = NSMenuItem(title: L("When the pointer rests in the menu bar"), action: nil, keyEquivalent: "")
+        rests.state = Self.opensFromMenuBar ? .on : .off
+        let pointer = NSMenu()
+        pointer.autoenablesItems = false
+        pointer.delegate = AreaMenuPreview.shared
+        let current = RevealArea.current
+        let on = Self.opensFromMenuBar
+        pointer.addItem(.sectionHeader(title: L("Area")))
+        for area in RevealArea.fixed {
+            let item = ClosureMenuItem(Self.title(of: area)) {
+                RevealArea.current = area
+                AppDelegate.opensFromMenuBar = true
+            }
+            item.state = on && area == current ? .on : .off
+            item.representedObject = AreaMenuPreview.Box(area)
+            pointer.addItem(item)
+        }
+        let nowhere = ClosureMenuItem(L("Nowhere (shortcut only)")) { AppDelegate.opensFromMenuBar = false }
+        nowhere.state = on ? .off : .on
+        nowhere.representedObject = AreaMenuPreview.nowhere
+        pointer.addItem(nowhere)
+        // An area of your own, drawn over the menu bar, as Keep on line asks
+        // for its own number: ticked while in use, and opened again to change it.
+        let drawn = RevealArea.drawn
+        let customItem = ClosureMenuItem(L("Custom…")) { [weak self] in self?.drawArea() }
+        customItem.state = { if on, case .custom = current { return .on } else { return .off } }()
+        if let drawn { customItem.representedObject = AreaMenuPreview.Box(drawn) }
+        pointer.addItem(customItem)
+        // For any area, and only where there is a notch.
+        if NSScreen.screens.contains(where: { Self.notch(of: $0) != nil }) {
+            pointer.addItem(.separator())
+            let notchItem = ClosureMenuItem(L("Leave out the notch")) { RevealArea.leavesOutNotch.toggle() }
+            notchItem.state = RevealArea.leavesOutNotch ? .on : .off
+            notchItem.isEnabled = on
+            // Hovered, it shows the area in use without the notch.
+            notchItem.representedObject = AreaMenuPreview.Box(current, leavingOutNotch: true)
+            pointer.addItem(notchItem)
+        }
+        pointer.addItem(.separator())
+        pointer.addItem(.sectionHeader(title: L("Delay")))
+        for (delay, title) in zip(RevealArea.delays, [L("Short wait"), L("Medium wait"), L("Long wait"), L("Very long wait")]) {
+            let item = ClosureMenuItem(title) { RevealArea.delay = delay }
+            item.state = delay == RevealArea.delay ? .on : .off
+            item.isEnabled = on
+            pointer.addItem(item)
+        }
+        rests.submenu = pointer
+        options.addItem(rests)
+
+        // Where it may come down, after when.
+        options.addItem(.separator())
         let fullScreen = ClosureMenuItem(L("Over full screen apps")) { [weak self] in
             FullScreen.showLineOver.toggle()
             self?.refresh()
         }
         fullScreen.state = FullScreen.showLineOver ? .on : .off
         options.addItem(fullScreen)
+        // Set on the desktop you are on; the shortcut still works everywhere.
+        let oneDesktop = ClosureMenuItem(L("Only on this desktop")) { [weak self] in
+            if OneDesktop.chosen != nil {
+                OneDesktop.chosen = nil
+            } else if let screen = LinePanel.screenUnderPointer() {
+                OneDesktop.chosen = OneDesktop.current(on: screen)
+            }
+            self?.refresh()
+        }
+        oneDesktop.state = OneDesktop.chosen != nil ? .on : .off
+        options.addItem(oneDesktop)
         bringDown.submenu = options
         menu.addItem(bringDown)
 
@@ -1286,9 +1592,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let fit = ClosureMenuItem(L("As many as fit")) { [weak self] in self?.setKeep(nil) }
         fit.state = Line.keepOnLine == nil ? .on : .off
         keeps.addItem(fit)
-        for n in Line.keepChoices {
-            let item = ClosureMenuItem(String(format: L("%d photos"), n)) { [weak self] in self?.setKeep(n) }
-            item.state = Line.keepOnLine == n ? .on : .off
+        // Any number from 1 to 100, typed in a small dialog.
+        // Once the menu has closed, so the dialog opens on its own.
+        let custom = ClosureMenuItem(L("Custom…")) { [weak self] in DispatchQueue.main.async { self?.askKeep() } }
+        custom.state = Line.keepOnLine != nil ? .on : .off
+        // The number in use, greyed out at the right of the item, where a
+        // menu shows an item's keys.
+        if let n = Line.keepOnLine {
+            let style = NSMutableParagraphStyle()
+            style.tabStops = [NSTextTab(textAlignment: .right, location: 190)]
+            let font = NSFont.menuFont(ofSize: 0)
+            let title = NSMutableAttributedString(string: L("Custom…") + "\t",
+                                                  attributes: [.font: font, .paragraphStyle: style])
+            title.append(NSAttributedString(string: String(format: L("%d photos"), n),
+                                            attributes: [.font: font, .paragraphStyle: style,
+                                                         .foregroundColor: NSColor.secondaryLabelColor]))
+            custom.attributedTitle = title
+        }
+        keeps.addItem(custom)
+        // What happens to the oldest photo once the line is full.
+        keeps.addItem(.separator())
+        keeps.addItem(.sectionHeader(title: L("When the line is full")))
+        for (trashes, title) in [(false, L("Leave the oldest in its folder")), (true, L("Move the oldest to the Trash"))] {
+            let item = ClosureMenuItem(title) { Line.trashesOverflow = trashes }
+            item.state = Line.trashesOverflow == trashes ? .on : .off
             keeps.addItem(item)
         }
         keepItem.submenu = keeps
@@ -1402,3 +1729,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 }
 
+/// Keeps a number field and its arrows showing the same number.
+final class StepperLink: NSObject, NSTextFieldDelegate {
+    private let field: NSTextField
+    private let stepper: NSStepper
+
+    init(field: NSTextField, stepper: NSStepper) {
+        self.field = field
+        self.stepper = stepper
+    }
+
+    @objc func stepped() { field.integerValue = stepper.integerValue }
+
+    func controlTextDidChange(_ notification: Notification) {
+        stepper.integerValue = field.integerValue
+    }
+}

@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Tendedero를 응용 프로그램 폴더로 옮긴 다음 다시 시도하세요.";
 "Keep on line" = "빨랫줄에 남길 개수";
 "As many as fit" = "들어가는 만큼";
-"%d photos" = "사진 %d장";
 "Also watch folders" = "다른 폴더도 지켜보기";
 "Add Folder…" = "폴더 추가…";
 "Watch" = "지켜보기";
@@ -42,7 +41,6 @@
 "Large" = "크게";
 "Bring the line down" = "빨랫줄 내리기";
 "When the pointer rests in the menu bar" = "포인터가 메뉴 막대에 머무를 때";
-"When the pointer swipes down or up" = "포인터를 아래나 위로 쓸 때";
 "When something new hangs" = "새 항목이 걸릴 때";
 "Over full screen apps" = "전체 화면 앱 위에서도";
 "Hang what you copy" = "복사한 것 걸기";
@@ -107,3 +105,43 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "포인터를 올리면 확대";
+
+/* Screenshot location */
+"Screenshot location" = "스크린샷 위치";
+"Choose Folder…" = "폴더 선택…";
+"Tendedero’s hidden folder" = "Tendedero 숨김 폴더";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "직접 선택한 폴더에 저장된 스크린샷은 줄에서 내려도 그대로 남습니다.";
+"Could not use the screenshot folder" = "스크린샷 폴더를 사용할 수 없습니다";
+"Choose a writable folder and try again." = "쓰기 가능한 폴더를 선택한 후 다시 시도하십시오.";
+
+/* Where the line comes down from */
+"Area" = "영역";
+"Middle of the menu bar" = "메뉴 막대 가운데";
+"Small middle" = "좁은 가운데";
+"Whole menu bar" = "메뉴 막대 전체";
+"Top left corner" = "왼쪽 위 모서리";
+"Top right corner" = "오른쪽 위 모서리";
+"Tendedero icon only" = "Tendedero 아이콘만";
+"Nowhere (shortcut only)" = "사용 안 함(단축키만)";
+"Leave out the notch" = "노치 제외";
+"Delay" = "지연";
+"Short wait" = "짧게";
+"Medium wait" = "보통";
+"Long wait" = "길게";
+"Very long wait" = "아주 길게";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "막대를 따라 드래그하면 부분이 추가돼요. 부분이나 양 끝을 드래그하면 바뀌고, 클릭한 다음 Delete를 누르면 지워져요. Return으로 저장, Esc로 취소.";
+
+/* When the line is full */
+"When the line is full" = "빨랫줄이 가득 차면";
+"Leave the oldest in its folder" = "가장 오래된 항목을 폴더에 남기기";
+"Move the oldest to the Trash" = "가장 오래된 항목을 휴지통으로 이동";
+
+/* Keep on line, your own number */
+"%d photos" = "사진 %d장";
+"Custom…" = "사용자 설정…";
+"How many photos the line keeps, from 1 to 100." = "빨랫줄에 남길 사진 수(1~100).";
+"OK" = "확인";
+"Cancel" = "취소";
+
+/* Only on this desktop */
+"Only on this desktop" = "이 데스크탑에서만";
