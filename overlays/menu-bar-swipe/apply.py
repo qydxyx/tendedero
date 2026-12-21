@@ -14,6 +14,7 @@ SWIPE_KEY = "When the pointer swipes down or up"
 # English key → translation. Unknown locales fall back to English.
 STRINGS = {
     "az": "Göstərici aşağı və ya yuxarı sürüşdürüləndə",
+    "el": "Όταν ο δείκτης σύρεται προς τα κάτω ή προς τα πάνω",
     "en": SWIPE_KEY,
     "es": "Al deslizar el puntero hacia abajo o hacia arriba",
     "fr": "Quand le pointeur glisse vers le bas ou vers le haut",
@@ -23,75 +24,86 @@ STRINGS = {
     "ja": "ポインタを上下にスワイプしたとき",
     "ko": "포인터를 아래나 위로 쓸 때",
     "pt-BR": "Quando o ponteiro desliza para baixo ou para cima",
+    "ru": "Когда курсор проводит вниз или вверх",
     "tr": "İşaretçi aşağı veya yukarı kaydırıldığında",
     "vi": "Khi con trỏ vuốt xuống hoặc lên",
     "zh-Hans": "指针上下滑动时",
 }
 
-# Insert the two swipe rows immediately after this hover row.
+# First-column prefix of the hover row, then the two swipe rows to insert after it.
 README_ROWS = {
     "README.md": (
-        "| Rest the pointer in the middle of the menu bar | Bring the line down on that screen. |",
+        "| Rest the pointer in the middle of the menu bar |",
         "| Two-finger swipe down in the menu bar | Bring the line down on that screen, and keep it there. |\n"
         "| Two-finger swipe up in the menu bar | Put it away. |",
     ),
     "docs/i18n/README.az.md": (
-        "| Göstəricini menyu panelinin ortasında saxlamaq | İpi həmin ekranda endirir. |",
+        "| Göstəricini menyu panelinin ortasında saxlamaq |",
         "| Menyu panelində iki barmaqla aşağı sürüşdürmək | İpi həmin ekranda endirir və orada saxlayır. |\n"
         "| Menyu panelində iki barmaqla yuxarı sürüşdürmək | İpi yığır. |",
     ),
+    "docs/i18n/README.el.md": (
+        "| Δείκτης στο κέντρο της γραμμής μενού |",
+        "| Δύο δάχτυλα προς τα κάτω στη γραμμή μενού | Εμφάνιση του σχοινιού σε εκείνη την οθόνη και παραμονή εκεί. |\n"
+        "| Δύο δάχτυλα προς τα πάνω στη γραμμή μενού | Απόκρυψη του σχοινιού. |",
+    ),
     "docs/i18n/README.es.md": (
-        "| Dejar el puntero en el centro de la barra de menús | Baja la cuerda en esa pantalla. |",
+        "| Dejar el puntero en el centro de la barra de menús |",
         "| Deslizar dos dedos hacia abajo en la barra de menús | Baja la cuerda en esa pantalla y la deja ahí. |\n"
         "| Deslizar dos dedos hacia arriba en la barra de menús | Recoge la cuerda. |",
     ),
     "docs/i18n/README.fr.md": (
-        "| Poser le pointeur au milieu de la barre des menus | Fait descendre la corde sur cet écran. |",
+        "| Poser le pointeur au milieu de la barre des menus |",
         "| Balayer vers le bas à deux doigts dans la barre des menus | Fait descendre la corde sur cet écran et la laisse. |\n"
         "| Balayer vers le haut à deux doigts dans la barre des menus | Range la corde. |",
     ),
     "docs/i18n/README.gl.md": (
-        "| Deixar o punteiro no centro da barra de menús | Baixa a corda nesa pantalla. |",
+        "| Deixar o punteiro no centro da barra de menús |",
         "| Esvarar dous dedos cara abaixo na barra de menús | Baixa a corda nesa pantalla e déixaa aí. |\n"
         "| Esvarar dous dedos cara arriba na barra de menús | Recolle a corda. |",
     ),
     "docs/i18n/README.hi.md": (
-        "| पॉइंटर को मेनू बार के बीच में रोकें | उस स्क्रीन पर रस्सी नीचे लाएँ। |",
+        "| पॉइंटर को मेनू बार के बीच में रोकें |",
         "| मेनू बार में दो उँगलियों से नीचे स्वाइप करें | उस स्क्रीन पर रस्सी नीचे लाएँ और वहीं रखें। |\n"
         "| मेनू बार में दो उँगलियों से ऊपर स्वाइप करें | रस्सी ऊपर कर दें। |",
     ),
     "docs/i18n/README.it.md": (
-        "| Fermare il puntatore al centro della barra dei menu | Fa scendere il filo su quello schermo. |",
+        "| Fermare il puntatore al centro della barra dei menu |",
         "| Scorrere due dita verso il basso nella barra dei menu | Fa scendere il filo su quello schermo e lo lascia. |\n"
         "| Scorrere due dita verso l'alto nella barra dei menu | Ritira il filo. |",
     ),
     "docs/i18n/README.ja.md": (
-        "| メニューバーの中央にポインタを置く | その画面にロープを降ろす。 |",
+        "| メニューバーの中央にポインタを置く |",
         "| メニューバーで二本指下スワイプ | その画面にロープを降ろし、出したままにする。 |\n"
         "| メニューバーで二本指上スワイプ | ロープをしまう。 |",
     ),
     "docs/i18n/README.ko.md": (
-        "| 포인터를 메뉴 막대 가운데에 올려 두기 | 그 화면에 빨랫줄을 내려요. |",
+        "| 포인터를 메뉴 막대 가운데에 올려 두기 |",
         "| 메뉴 막대에서 두 손가락으로 아래로 쓸기 | 그 화면에 빨랫줄을 내리고 그대로 둬요. |\n"
         "| 메뉴 막대에서 두 손가락으로 위로 쓸기 | 빨랫줄을 치워요. |",
     ),
     "docs/i18n/README.pt-BR.md": (
-        "| Parar o ponteiro no meio da barra de menus | Baixa o varal naquela tela. |",
+        "| Parar o ponteiro no meio da barra de menus |",
         "| Deslizar dois dedos para baixo na barra de menus | Baixa o varal naquela tela e o deixa lá. |\n"
         "| Deslizar dois dedos para cima na barra de menus | Recolhe o varal. |",
     ),
+    "docs/i18n/README.ru.md": (
+        "| Наведите курсор на середину строки меню |",
+        "| Двумя пальцами вниз по строке меню | Опускает верёвку на этом экране и оставляет её. |\n"
+        "| Двумя пальцами вверх по строке меню | Убирает верёвку. |",
+    ),
     "docs/i18n/README.tr.md": (
-        "| İşaretçiyi menü çubuğunun ortasında bırak | O ekranda ipi aşağı indirir. |",
+        "| İşaretçiyi menü çubuğunun ortasında bırak |",
         "| Menü çubuğunda iki parmakla aşağı kaydır | O ekranda ipi aşağı indirir ve orada tutar. |\n"
         "| Menü çubuğunda iki parmakla yukarı kaydır | İpi geri kaldırır. |",
     ),
     "docs/i18n/README.vi.md": (
-        "| Đặt con trỏ ở giữa thanh menu | Kéo dây phơi xuống trên màn hình đó. |",
+        "| Đặt con trỏ ở giữa thanh menu |",
         "| Vuốt hai ngón xuống trên thanh menu | Kéo dây phơi xuống trên màn hình đó và giữ nguyên. |\n"
         "| Vuốt hai ngón lên trên thanh menu | Thu gọn dây phơi. |",
     ),
     "docs/i18n/README.zh-Hans.md": (
-        "| 指针停在菜单栏中间 | 在那一块屏幕上放下绳子。 |",
+        "| 指针停在菜单栏中间 |",
         "| 在菜单栏双指向下滑动 | 在那一块屏幕上放下绳子，并留着。 |\n"
         "| 在菜单栏双指向上滑动 | 把绳子收起来。 |",
     ),
@@ -139,6 +151,7 @@ SWIPE_METHODS = '''
         menuBarSuppressed = true
         hotZoneSince = nil
         setRevealed(false)
+        tuckedByHand = true
     }
 
 '''
@@ -228,17 +241,17 @@ def apply_app_delegate(root: Path) -> bool:
     )
     changed |= replace_once(
         path,
-        "        hover.state = Self.opensFromMenuBar ? .on : .off\n"
-        "        options.addItem(hover)\n"
-        "        let peek = ClosureMenuItem(L(\"When something new hangs\")) {\n",
-        "        hover.state = Self.opensFromMenuBar ? .on : .off\n"
-        "        options.addItem(hover)\n"
+        "        options.addItem(rests)\n"
+        "\n"
+        "        // Where it may come down, after when.\n",
+        "        options.addItem(rests)\n"
         "        let swipe = ClosureMenuItem(L(\"When the pointer swipes down or up\")) {\n"
         "            AppDelegate.swipeFromMenuBar.toggle()\n"
         "        }\n"
         "        swipe.state = Self.swipeFromMenuBar ? .on : .off\n"
         "        options.addItem(swipe)\n"
-        "        let peek = ClosureMenuItem(L(\"When something new hangs\")) {\n",
+        "\n"
+        "        // Where it may come down, after when.\n",
         label="swipe menu item",
     )
     return changed
@@ -274,14 +287,25 @@ def apply_strings(root: Path) -> bool:
 
 def apply_readmes(root: Path) -> bool:
     changed = False
-    for relative, (anchor, rows) in README_ROWS.items():
+    for relative, (col1, rows) in README_ROWS.items():
         path = root / relative
         if not path.is_file():
             continue
-        if rows.split("\n", 1)[0] in read(path):
+        text = read(path)
+        first_row = rows.split("\n", 1)[0]
+        if first_row in text:
             continue
-        if not replace_once(path, anchor + "\n", anchor + "\n" + rows + "\n", label=relative):
-            continue
+        insertion = rows if rows.endswith("\n") else rows + "\n"
+        out: list[str] = []
+        inserted = False
+        for line in text.splitlines(keepends=True):
+            out.append(line)
+            if not inserted and line.startswith(col1):
+                out.append(insertion)
+                inserted = True
+        if not inserted:
+            fail(f"{relative}: no hover row starting with {col1!r}")
+        write(path, "".join(out))
         changed = True
     return changed
 

@@ -274,6 +274,17 @@ jobs:
         run: |
           set -euo pipefail
           git push -u origin "HEAD:${BRANCH}" --force || true
+          {
+            echo "## Overlay apply failed on ${UPSTREAM_TAG} (${UPSTREAM_SHORT})"
+            echo
+            echo "Applying overlays onto upstream release [${UPSTREAM_TAG}](${UPSTREAM_RELEASE_URL}) failed."
+            echo
+            echo '```'
+            cat /tmp/overlay-apply.log 2>/dev/null || echo "(no apply log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Overlay apply failed on ${UPSTREAM_TAG} (${UPSTREAM_SHORT}). Overlay log:"
+          tail -n 80 /tmp/overlay-apply.log 2>/dev/null || echo "(no apply log)"
           TITLE="Upstream overlay apply failed on ${UPSTREAM_TAG} (${UPSTREAM_SHORT})"
           BODY="$(cat <<EOF
           Applying overlays onto upstream release [${UPSTREAM_TAG}](${UPSTREAM_RELEASE_URL}) (alejandrobujan/tendedero@${UPSTREAM_SHA}) failed.
@@ -285,6 +296,11 @@ jobs:
           \`\`\`
           EOF
           )"
-          gh issue list --repo "${GITHUB_REPOSITORY}" --search "$TITLE in:title" --json number --jq '.[0].number' | grep -q . || \
-            gh issue create --repo "${GITHUB_REPOSITORY}" --title "$TITLE" --body "$BODY"
+          ISSUE_NUMBER="$(gh issue list --repo "${GITHUB_REPOSITORY}" --search "$TITLE in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+          if [ -z "$ISSUE_NUMBER" ]; then
+            gh issue create --repo "${GITHUB_REPOSITORY}" --title "$TITLE" --body "$BODY" \
+              || echo "Could not open a GitHub issue (Issues may be disabled); overlay error is in the job summary."
+          else
+            echo "Issue #${ISSUE_NUMBER} already exists."
+          fi
           exit 1
