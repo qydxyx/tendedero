@@ -65,12 +65,14 @@ Göstəricini menyu panelinin ortasında saxlayın, ip aşağı enir. Uzaqlaşd�
 | Sağ klik, Əldə saxla | İpdən götürün və işləyərkən qarşınızda saxlayın. Əldə saxlanan qeydin mətnini seçmək olar. |
 | Finder-də şəklə və ya mətn faylına sağ klik, Tendedero-ya as | Onu ipə bərkidilmiş halda asın. |
 | Üzərinə gəldikdə böyüt aktiv olanda göstəricini şəklin üstündə saxlamaq | Şəkli ekranın ortasında daha böyük görürsünüz. |
-| Göstəricini menyu panelinin ortasında saxlamaq | İpi həmin ekranda endirir. |
+| Göstəricini menyu panelinin ortasında saxlamaq | İpi həmin ekranda endirir. Harada və nə qədər gözləyəcəyini menyu panelində İpi endir bölməsində seçin. |
 | Menyu panelində iki barmaqla aşağı sürüşdürmək | İpi həmin ekranda endirir və orada saxlayır. |
 | Menyu panelində iki barmaqla yuxarı sürüşdürmək | İpi yığır. |
 | Menyu panelində istənilən yerə klik | İpi yığır. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>T</kbd> | İpi göstərir və ya gizlədir. Menyu panelində Qısayol bölməsindən dəyişdirmək olar. |
 | <kbd>⌃</kbd>&thinsp;<kbd>⌥</kbd>&thinsp;<kbd>F</kbd> | İpdə axtarır. Menyu panelində Qısayol bölməsindən dəyişdirmək olar. |
+| <kbd>←</kbd>&thinsp;<kbd>→</kbd> iki qısayoldan birindən sonra | İp boyunca hərəkət edir, bərkidilmiş şəkillər də daxil. <kbd>↩</kbd> seçilmiş olanı kopyalayır. |
+| <kbd>⌘</kbd>&thinsp;<kbd>1</kbd>–<kbd>9</kbd> iki qısayoldan birindən sonra | Ən yenilərdən birini kopyalayır: 1 ən son gələndir. Nömrələri görmək üçün <kbd>⌘</kbd> düyməsini basılı saxlayın. |
 
 <br>
 
@@ -204,7 +206,7 @@ olmadığını yoxlayır.
 ---
 
 <sub>
-1. İlk açılışda Tendedero ekran şəkillərinizi idarə etməyi təklif edir. Razılaşsanız, üzən miniatürü söndürür və yeni ekran şəkillərini öz qovluğunda saxlayır. Bu iki ayarı Cmd+Shift+5 menyusunda, Options bölməsində də tapa bilərsiniz. Əvvəlki ayarlarınız yadda saxlanılır və Tendedero bağlananda və ya bu seçim menyu panelindən söndürüləndə geri qaytarılır. Proqram tam ekranda olanda Tendedero özü gizlənir.
+1. İlk açılışda Tendedero ekran şəkillərinizi idarə etməyi təklif edir. Razılaşsanız, üzən miniatürü söndürür və yeni ekran şəkillərini Şəkillər › Tendedero qovluğunda və ya menyu panelində Ekran şəkillərinin yeri bölməsində seçdiyiniz qovluqda saxlayır. Bu iki ayarı Cmd+Shift+5 menyusunda, Options bölməsində də tapa bilərsiniz. Əvvəlki ayarlarınız yadda saxlanılır və Tendedero bağlananda və ya bu seçim menyu panelindən söndürüləndə geri qaytarılır. Proqram tam ekranda olanda Tendedero özü gizlənir.
 </sub>
 
 <br>

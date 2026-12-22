@@ -1,7 +1,9 @@
 import AppKit
 import AVFoundation
 import Combine
+import ImageIO
 import os
+import UniformTypeIdentifiers
 
 let log = Logger(subsystem: "app.tendedero.Tendedero", category: "line")
 
@@ -23,8 +25,24 @@ struct Pegged: Identifiable, Equatable {
     /// Hung from another app with Hang on Tendedero, rather than pinned
     /// from the photos that came and went. Always pinned.
     var byHand = false
+    /// When it came onto the line, for Keep on line's For how long.
+    var hungAt = Date()
+    /// A password a password manager copied, hung hidden. It lives only in
+    /// memory: its card shows dots, it has no file, and it can only be
+    /// copied again or taken down.
+    var secret: String?
+    var isSecret: Bool { secret != nil }
+    /// When the file was last written, as the card shows it. A newer date
+    /// means it was edited in another app and the card is out of date.
+    var modified: Date?
     /// A screen recording rather than a screenshot.
     var isRecording: Bool { Tendedero.isRecording(url) }
+
+    init(url: URL, thumb: NSImage) {
+        self.url = url
+        self.thumb = thumb
+        modified = Note.modificationDate(url)
+    }
 
     static func == (a: Pegged, b: Pegged) -> Bool {
         a.id == b.id && a.falling == b.falling && a.flying == b.flying && a.kept == b.kept && a.byHand == b.byHand && a.held == b.held && a.thumb === b.thumb
@@ -48,9 +66,12 @@ final class Line: ObservableObject {
             guard revealed != oldValue else { return }
             gustWork?.cancel()
             gustWork = nil
-            if revealed { scheduleGust(); refreshNotes() }
+            if revealed { revealedAt = Date(); scheduleGust(); refreshEdited() }
         }
     }
+    /// When the line last came down. The breeze blows for a minute after;
+    /// a line kept down then hangs still, so it costs nothing while you work.
+    private var revealedAt = Date.distantPast
 
     /// Card frames in window coordinates, reported by the views. The panel
     /// uses them to only catch clicks over photos and let the rest through.
@@ -64,15 +85,62 @@ final class Line: ObservableObject {
     /// the newest.
     @Published var scroll: CGFloat = 0
 
-    /// Keep on line, from the menu bar: how many photos the line keeps, or
-    /// nil for as many as fit across the screen.
-    nonisolated static let keepChoices = [25, 50, 100]
+    /// Keep on line, from the menu bar: how many photos the line keeps, from
+    /// 1 to 100, or nil for as many as fit across the screen. Earlier versions
+    /// offered only 25, 50 and 100, which read the same.
+    nonisolated static let keepRange = 1...100
     nonisolated static var keepOnLine: Int? {
         get {
             let n = UserDefaults.standard.integer(forKey: "keepOnLine")
-            return keepChoices.contains(n) ? n : nil
+            return keepRange.contains(n) ? n : nil
         }
         set { UserDefaults.standard.set(newValue ?? 0, forKey: "keepOnLine") }
+    }
+
+    /// What a full line does with its oldest photo, from Keep on line. Out of
+    /// the box it only leaves the line and the file stays in its folder, so
+    /// taking screenshot after screenshot never sends the first ones to the
+    /// Trash behind your back. On, a file from Tendedero's own folders goes
+    /// to the Trash, as before.
+    /// Keep on line, For how long: a photo leaves the line this many
+    /// minutes after it came, as the oldest leaves a full one. Nil, the
+    /// default, for always. Up to 30 days.
+    nonisolated static let keepMinutesRange = 1...(30 * 24 * 60)
+    nonisolated static var keepMinutes: Int? {
+        get {
+            let n = UserDefaults.standard.integer(forKey: "keepMinutes")
+            return keepMinutesRange.contains(n) ? n : nil
+        }
+        set { UserDefaults.standard.set(newValue ?? 0, forKey: "keepMinutes") }
+    }
+
+    /// A short time in the app's language: "30 seconds", "90 seconds",
+    /// "5 minutes".
+    nonisolated static func duration(seconds: Int) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = seconds > 90 && seconds % 60 == 0 ? [.minute] : [.second]
+        formatter.unitsStyle = .full
+        var calendar = Calendar.current
+        calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        formatter.calendar = calendar
+        return formatter.string(from: TimeInterval(seconds)) ?? "\(seconds) s"
+    }
+
+    /// Minutes as days, hours and minutes, in the app's language: "1 day,
+    /// 6 hours, 30 minutes".
+    nonisolated static func duration(minutes: Int) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.day, .hour, .minute]
+        formatter.unitsStyle = .full
+        var calendar = Calendar.current
+        calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        formatter.calendar = calendar
+        return formatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes) min"
+    }
+
+    nonisolated static var trashesOverflow: Bool {
+        get { UserDefaults.standard.bool(forKey: "overflowToTrash") }
+        set { UserDefaults.standard.set(newValue, forKey: "overflowToTrash") }
     }
 
 
@@ -127,31 +195,61 @@ final class Line: ObservableObject {
     }
 
     private func indexForSearch() {
-        search.update(items.filter { !$0.falling }.map(\.url))
+        search.update(items.filter { !$0.falling && !$0.isSecret }.map(\.url))
     }
 
     // MARK: Hanging and dropping
 
     @discardableResult
-    func hang(_ url: URL, quietly: Bool = false, flying: Bool = false) -> UUID? {
+    func hang(_ url: URL, quietly: Bool = false, flying: Bool = false, byHand: Bool = false) -> UUID? {
         guard !items.contains(where: { $0.url == url && !$0.falling }),
               let thumb = makeThumbnail(url) else { return nil }
         var item = Pegged(url: url, thumb: thumb)
         item.flying = flying
+        // Hung by hand, it is pinned from the start, among the pinned ones.
+        item.kept = byHand
+        item.byHand = byHand
         // The line moves anyway for a new photo, so the gaps close with it.
         sweepFallen()
-        items.append(item)
+        if byHand { items.insert(item, at: keptCount) } else { items.append(item) }
         scroll = 0
         // A full line lets the oldest photo fall off the far end. Only one: a
         // line hung on a wider screen keeps its length here instead of losing
-        // several photos to a single capture.
-        if liveCount > maxItems, let oldest = oldestLoose {
+        // several photos to a single capture. Never the one that just came:
+        // with as many pinned or held as the line keeps, it simply grows.
+        if liveCount > maxItems, let oldest = items.first(where: { !$0.falling && !$0.kept && !$0.held && $0.id != item.id }) {
             letGo(oldest.id)
         }
         save()
         if !quietly { play("Tink", volume: 0.35) }
         return item.id
     }
+
+    /// A password copied from a password manager hangs hidden for a while,
+    /// then leaves the line by itself. One already hanging stays as it is,
+    /// with its own time: copying it again does not keep it longer.
+    @discardableResult
+    func hangSecret(_ text: String, for seconds: TimeInterval) -> UUID? {
+        if let hanging = items.first(where: { $0.secret == text && !$0.falling }) { return hanging.id }
+        guard let thumb = secretCard() else { return nil }
+        var item = Pegged(url: URL(fileURLWithPath: "/dev/null/password-\(UUID().uuidString)"), thumb: thumb)
+        item.secret = text
+        sweepFallen()
+        items.append(item)
+        scroll = 0
+        if liveCount > maxItems, let oldest = items.first(where: { !$0.falling && !$0.kept && !$0.held && $0.id != item.id }) {
+            letGo(oldest.id)
+        }
+        let id = item.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            self?.drop(id, quietly: true)
+        }
+        play("Tink", volume: 0.35)
+        return id
+    }
+
+    /// Whether this is a hidden password, which only copies or leaves.
+    func isSecret(_ id: UUID) -> Bool { items.first { $0.id == id }?.isSecret == true }
 
     /// The capture has reached the line: the real card takes over.
     func land(_ id: UUID) {
@@ -230,9 +328,80 @@ final class Line: ObservableObject {
 
     /// Photos whose file was deleted or moved away fall off by themselves.
     func prune() {
-        for item in items where !item.falling && !FileManager.default.fileExists(atPath: item.url.path) {
+        for item in items where !item.falling && !item.isSecret && !FileManager.default.fileExists(atPath: item.url.path) {
             drop(item.id, quietly: true)
         }
+    }
+
+    // MARK: Choosing with the keyboard
+
+    /// The photo the arrow keys rest on, while the line is down because you
+    /// asked for it. Return copies it.
+    @Published private(set) var keyboardID: UUID?
+    /// Command is held while the keyboard has the line: each of the newest
+    /// photos shows the number that copies it.
+    @Published var showsNumbers = false
+
+    /// What the arrows move through: everything on the line as it hangs,
+    /// pinned photos included, left to right.
+    private var keyboardOrder: [Pegged] { shown.filter { !$0.falling && !$0.held } }
+
+    /// The highlighted photo, if it is still there to choose.
+    var highlighted: UUID? {
+        keyboardID.flatMap { id in keyboardOrder.contains { $0.id == id } ? id : nil }
+    }
+
+    /// The first press lands on the newest photo; the next ones move along,
+    /// bringing older ones into view on a line that scrolls.
+    func moveHighlight(by step: Int) {
+        let order = keyboardOrder
+        guard !order.isEmpty else { keyboardID = nil; NSSound.beep(); return }
+        let next: Int
+        if let id = highlighted, let i = order.firstIndex(where: { $0.id == id }) {
+            next = i + step
+            guard order.indices.contains(next) else { NSSound.beep(); return }
+        } else {
+            next = order.count - 1
+        }
+        keyboardID = order[next].id
+        bringIntoView(order[next].id)
+    }
+
+    func clearHighlight() {
+        keyboardID = nil
+        showsNumbers = false
+    }
+
+    /// The photo Command and a number copies: 1 is the newest of the photos
+    /// that come and go, 2 the one before, up to 9. Pinned ones always hang
+    /// in the same place, at the left end, and are left to the arrows.
+    func numbered(_ n: Int) -> UUID? {
+        let loose = keyboardOrder.filter { !$0.kept }
+        guard (1...9).contains(n), n <= loose.count else { return nil }
+        return loose[loose.count - n].id
+    }
+
+    func number(of id: UUID) -> Int? {
+        let loose = keyboardOrder.filter { !$0.kept }
+        guard let i = loose.lastIndex(where: { $0.id == id }) else { return nil }
+        let n = loose.count - i
+        return n <= 9 ? n : nil
+    }
+
+    /// Scrolls just enough for a photo to hang whole in view.
+    private func bringIntoView(_ id: UUID) {
+        guard !isSearching, Line.keepOnLine != nil else { return }
+        let all = shown
+        guard all.count > visibleCount, let i = all.firstIndex(where: { $0.id == id }) else { return }
+        let lead = Layout.anchorsPinned(pinnedLead, visible: visibleCount) ? pinnedLead : 0
+        guard i >= lead else { return }
+        // Measured from where the newest hangs: in view between there and
+        // the first place past the pinned ones.
+        let fromNewest = CGFloat(all.count - 1 - i) * Layout.spacing
+        let room = CGFloat(visibleCount - 1 - lead) * Layout.spacing
+        let most = CGFloat(max(0, items.count - visibleCount)) * Layout.spacing
+        let next = min(most, max(0, fromNewest - room, min(scroll, fromNewest)))
+        if next != scroll { scroll = next }
     }
 
     // MARK: Selecting photos
@@ -242,7 +411,7 @@ final class Line: ObservableObject {
 
     private func actionItems(_ ids: [UUID]) -> [Pegged] {
         let ids = Set(ids)
-        return items.filter { ids.contains($0.id) && !$0.falling && !$0.held }
+        return items.filter { ids.contains($0.id) && !$0.falling && !$0.held && !$0.isSecret }
     }
 
     func toggleSelection(_ id: UUID) {
@@ -265,8 +434,26 @@ final class Line: ObservableObject {
 
     private func copyPhotos(_ photos: [Pegged]) {
         guard !photos.isEmpty else { return }
+        if photos.count == 1, let secret = photos[0].secret {
+            copySecret(secret)
+            flashCopied(photos)
+            return
+        }
         putOnClipboard(photos.map(\.url))
         flashCopied(photos)
+    }
+
+    /// Back on the clipboard marked private again, as the password manager
+    /// put it there, so no clipboard history keeps it, and as Tendedero's
+    /// own, so it does not hang a second time.
+    private func copySecret(_ text: String) {
+        let entry = NSPasteboardItem()
+        entry.setString(text, forType: .string)
+        entry.setData(Data(), forType: .init("org.nspasteboard.ConcealedType"))
+        entry.setData(Data(), forType: selfCopyType)
+        let pb = pasteboard
+        pb.clearContents()
+        pb.writeObjects([entry])
     }
 
     private func flashCopied(_ photos: [Pegged]) {
@@ -320,7 +507,8 @@ final class Line: ObservableObject {
             onClipboard = (urls, pb.changeCount)
             return
         }
-        let entries = urls.map { url in
+        let files = clipboardFiles(urls)
+        let entries = zip(urls, files).map { url, file in
             let entry = NSPasteboardItem()
             // A note is its words, styled and plain, marked as Tendedero's
             // own so it is not hung again.
@@ -340,7 +528,7 @@ final class Line: ObservableObject {
             // Each photo has its own image and file representation. Apps
             // that accept several files can paste the whole selection.
             if !isRecording(url), let png = pngData(url) { entry.setData(png, forType: .png) }
-            entry.setString(url.absoluteString, forType: .fileURL)
+            entry.setString(file.absoluteString, forType: .fileURL)
             return entry
         }
         let pb = pasteboard
@@ -363,6 +551,7 @@ final class Line: ObservableObject {
     /// A double click: a copied link opens in the browser, anything else in
     /// its app.
     func open(_ id: UUID) {
+        guard !isSecret(id) else { return }
         guard let item = items.first(where: { $0.id == id }) else { return }
         if isText(item.url), let link = Note.cached(item.url)?.link {
             NSWorkspace.shared.open(link)
@@ -374,8 +563,15 @@ final class Line: ObservableObject {
     /// The file itself, in its app. This is how a note is edited, a link
     /// included, so one turned into a link by an edit can be edited back.
     func openFile(_ id: UUID) {
+        guard !isSecret(id) else { return }
         guard let item = items.first(where: { $0.id == id }) else { return }
         NSWorkspace.shared.open(item.url)
+    }
+
+    /// Open With: in the app chosen from a photo's menu, this once.
+    func open(_ id: UUID, with app: URL) {
+        guard !isSecret(id), let item = items.first(where: { $0.id == id }) else { return }
+        NSWorkspace.shared.open([item.url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
 
     func openLink(_ id: UUID) {
@@ -449,6 +645,7 @@ final class Line: ObservableObject {
     /// a photo go by itself, which is not undone.
     @discardableResult
     func trash(_ id: UUID, quietly: Bool = false, step: UUID? = UUID()) -> Bool {
+        guard !isSecret(id) else { return false }
         guard let item = items.first(where: { $0.id == id }) else { return false }
         let index = liveIndex(of: id)
         do {
@@ -479,8 +676,18 @@ final class Line: ObservableObject {
     func isInInbox(_ id: UUID) -> Bool {
         guard let item = items.first(where: { $0.id == id }) else { return false }
         // Copied text and links are Tendedero's own files too.
-        return item.url.standardizedFileURL.path.hasPrefix(Inbox.folder.standardizedFileURL.path + "/")
-            || NoteFolder.contains(item.url)
+        return Inbox.isTemporaryFile(item.url) || NoteFolder.contains(item.url)
+    }
+
+    /// Whether taking the photo down sends its file to the Trash: one in
+    /// Tendedero's folder, or a screenshot that came by itself into the folder
+    /// you chose for screenshots. That folder holds files of your own too, so
+    /// there it is only ever your hand that does it: the cross, Take down,
+    /// Take everything down. A full line or a photo's time running out leaves
+    /// the file where it is, and so does anything hung by hand.
+    func trashesWhenTakenDown(_ id: UUID) -> Bool {
+        guard let item = items.first(where: { $0.id == id }), !item.isSecret else { return false }
+        return isInInbox(id) || (!item.byHand && Inbox.isInCustomFolder(item.url))
     }
 
     func isOnDesktop(_ id: UUID) -> Bool {
@@ -490,7 +697,7 @@ final class Line: ObservableObject {
 
     /// What the button in a photo's corner does.
     enum Corner {
-        /// A file in Tendedero's folder: to the Trash.
+        /// A file in Tendedero's folder, or a screenshot in the one you chose: to the Trash.
         case trash
         /// A file anywhere else, or hung by hand: off the line, file untouched.
         case hide
@@ -501,7 +708,7 @@ final class Line: ObservableObject {
     func corner(of id: UUID) -> Corner {
         guard let item = items.first(where: { $0.id == id }) else { return .hide }
         if item.kept { return item.byHand ? .hide : .unpin }
-        return isInInbox(id) ? .trash : .hide
+        return trashesWhenTakenDown(id) ? .trash : .hide
     }
 
     /// The button in the corner.
@@ -512,7 +719,9 @@ final class Line: ObservableObject {
     /// The corner cross and "Take down" both end up here. A pinned photo is
     /// never sent to the Trash: it only leaves the line.
     func discard(_ id: UUID, quietly: Bool = false, step: UUID = UUID()) {
-        if isInInbox(id), items.first(where: { $0.id == id })?.kept == false {
+        if items.first(where: { $0.id == id })?.isSecret == true {
+            drop(id, quietly: quietly)
+        } else if trashesWhenTakenDown(id), items.first(where: { $0.id == id })?.kept == false {
             trash(id, quietly: quietly, step: step)
         } else if let item = items.first(where: { $0.id == id && !$0.falling }), let index = liveIndex(of: id) {
             drop(id, quietly: quietly)
@@ -536,12 +745,33 @@ final class Line: ObservableObject {
         scroll = 0
     }
 
-    /// The oldest photo falling off a full line. Like the cross, a file from
-    /// Tendedero's folder goes to the Trash, or nothing would ever take it out
-    /// of that folder. If the Trash refuses it, it still leaves the line.
+    /// Keep on line, For how long: photos that have been on the line longer
+    /// leave it, as the oldest leaves a full line. Pinned and held ones stay.
+    func expire(now: Date = Date()) {
+        guard let minutes = Self.keepMinutes else { return }
+        let limit = TimeInterval(minutes) * 60
+        let old = items.filter { !$0.falling && !$0.kept && !$0.held && now.timeIntervalSince($0.hungAt) >= limit }
+        guard !old.isEmpty else { return }
+        old.forEach { letGo($0.id) }
+        scroll = 0
+    }
+
+    /// The oldest photo falling off a full line. A screenshot leaves the line
+    /// and its file stays where it is, unless the line is set to send
+    /// Tendedero's own files to the Trash. A copied image or note always goes
+    /// to the Trash, as before: what you copy can be private, and it would
+    /// otherwise pile up in a folder you never see. If the Trash refuses one,
+    /// it still leaves the line.
     private func letGo(_ id: UUID) {
-        if isInInbox(id), trash(id, quietly: true, step: nil) { return }
+        let copy = items.first { $0.id == id }.map { isCopy($0.url) } ?? false
+        if Self.trashesOverflow || copy, isInInbox(id), trash(id, quietly: true, step: nil) { return }
         drop(id, quietly: true)
+    }
+
+    /// Something Tendedero saved from the clipboard: a note, or a copied image
+    /// in its own folder.
+    private func isCopy(_ url: URL) -> Bool {
+        NoteFolder.contains(url) || (url.lastPathComponent.hasPrefix("Clipboard ") && Inbox.isTemporaryFile(url))
     }
 
     /// An exported screenshot keeps its macOS tag. Desktop watchers must
@@ -577,6 +807,7 @@ final class Line: ObservableObject {
     /// Move an inbox screenshot to the Desktop, or save another copy of a
     /// file already there. Every destination gets a name that is still free.
     func saveToDesktop(_ id: UUID, step: UUID = UUID()) {
+        guard !isSecret(id) else { return }
         guard canSaveToDesktop(id),
               let item = items.first(where: { $0.id == id && !$0.falling }),
               let index = liveIndex(of: id) else { return }
@@ -617,6 +848,7 @@ final class Line: ObservableObject {
     /// Long press: open the photo in the system Markup editor. Markup does
     /// not edit video, so a recording opens in the trimming editor instead.
     func markup(_ id: UUID) {
+        guard !isSecret(id) else { return }
         guard let item = items.first(where: { $0.id == id }) else { return }
         if isText(item.url) {
             // Holding a note opens it to edit, as holding a photo marks it up.
@@ -633,35 +865,57 @@ final class Line: ObservableObject {
         guard let i = items.firstIndex(where: { $0.url == url && !$0.falling }),
               let thumb = makeThumbnail(url) else { return }
         items[i].thumb = thumb
+        items[i].modified = Note.modificationDate(url)
         indexForSearch()
     }
 
     /// Quick Look on this photo, with the rest of the line a key press away.
     func quickLook(_ id: UUID) {
-        let live = items.filter { !$0.falling }
+        let live = items.filter { !$0.falling && !$0.isSecret }
         guard let index = live.firstIndex(where: { $0.id == id }) else { return }
         QuickLook.shared.show(live.map(\.url), at: index)
     }
 
-    /// A note edited in another app shows its new words, on the line and
-    /// held in front of you.
-    func refreshNotes() {
-        for item in items where !item.falling && isText(item.url) {
-            guard let cached = Note.peek(item.url),
-                  let modified = Note.modificationDate(item.url), modified != cached.modified else { continue }
-            reloadThumbnail(for: item.url)
-            Held.reload(item.url)
+    /// A file edited in another app shows the new version, on the line and
+    /// held in front of you: a note its new words, a screenshot saved over
+    /// in Preview its new picture.
+    /// The dates are read off the main thread: a photo may live on a network
+    /// drive that is slow to answer. Only what changed is redrawn.
+    func refreshEdited() {
+        // A note is compared with the words last read, a photo with its card.
+        let known: [(URL, Date?, Bool)] = items.filter { !$0.falling }.map { item in
+            let text = isText(item.url)
+            return (item.url, text ? Note.peek(item.url)?.modified : item.modified, text)
+        }
+        guard !known.isEmpty else { return }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let changed = known.compactMap { url, before, text -> URL? in
+                guard let modified = Note.modificationDate(url) else { return nil }
+                // A note not read yet has nothing to compare with.
+                if text && before == nil { return nil }
+                return modified != before ? url : nil
+            }
+            guard !changed.isEmpty else { return }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    for url in changed {
+                        self?.reloadThumbnail(for: url)
+                        Held.reload(url)
+                    }
+                }
+            }
         }
     }
 
     /// After a change of size, every photo is redrawn sharp at the new one.
     func reloadThumbnails() {
         for i in items.indices where !items[i].falling {
-            if let thumb = makeThumbnail(items[i].url) { items[i].thumb = thumb }
+            if let thumb = items[i].isSecret ? secretCard() : makeThumbnail(items[i].url) { items[i].thumb = thumb }
         }
     }
 
     func reveal(_ id: UUID) {
+        guard !isSecret(id) else { return }
         guard let item = items.first(where: { $0.id == id }) else { return }
         NSWorkspace.shared.activateFileViewerSelecting([item.url])
     }
@@ -832,7 +1086,7 @@ final class Line: ObservableObject {
 
     /// Pin: the photo joins the kept ones at the left end of the line.
     func pin(_ id: UUID, quietly: Bool = false, step: UUID = UUID()) {
-        guard let i = items.firstIndex(where: { $0.id == id && !$0.falling && !$0.kept }),
+        guard let i = items.firstIndex(where: { $0.id == id && !$0.falling && !$0.kept && !$0.isSecret }),
               let index = liveIndex(of: id) else { return }
         var item = items.remove(at: i)
         let before = TakenDown(url: item.url, index: index, trashed: nil,
@@ -869,14 +1123,7 @@ final class Line: ObservableObject {
             pin(hanging.id)
             return true
         }
-        guard let id = hang(url),
-              let i = items.firstIndex(where: { $0.id == id }) else { return false }
-        var item = items.remove(at: i)
-        item.kept = true
-        item.byHand = true
-        items.insert(item, at: keptCount)
-        save()
-        return true
+        return hang(url, byHand: true) != nil
     }
 
     // MARK: Holding
@@ -897,7 +1144,7 @@ final class Line: ObservableObject {
     /// makes it feel like an object and not a widget. Tucked away, it rests:
     /// ordering the panel out does not stop SwiftUI's animation work.
     private func scheduleGust() {
-        guard revealed else { return }
+        guard revealed, Date().timeIntervalSince(revealedAt) < 60 else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.revealed else { return }
             self.gustWork = nil
@@ -912,13 +1159,18 @@ final class Line: ObservableObject {
 
     private let keptKey = "kept"
     private let byHandKey = "byHand"
+    /// When each photo came onto the line, by path, for For how long.
+    private let hungAtKey = "hungAt"
 
     private func save() {
-        let live = items.filter { !$0.falling }
+        // A password is never written anywhere.
+        let live = items.filter { !$0.falling && !$0.isSecret }
         search.update(live.map(\.url))
         UserDefaults.standard.set(live.map(\.url.path), forKey: storeKey)
         UserDefaults.standard.set(live.filter(\.kept).map(\.url.path), forKey: keptKey)
         UserDefaults.standard.set(live.filter(\.byHand).map(\.url.path), forKey: byHandKey)
+        UserDefaults.standard.set(Dictionary(live.map { ($0.url.path, $0.hungAt) }, uniquingKeysWith: { a, _ in a }),
+                                  forKey: hungAtKey)
     }
 
     /// Everything comes back as it was. This runs before the line knows its
@@ -928,12 +1180,16 @@ final class Line: ObservableObject {
         let paths = UserDefaults.standard.stringArray(forKey: storeKey) ?? []
         let kept = Set(UserDefaults.standard.stringArray(forKey: keptKey) ?? [])
         let byHand = Set(UserDefaults.standard.stringArray(forKey: byHandKey) ?? [])
+        // A photo from before For how long existed counts from now, so no
+        // line empties all at once on updating.
+        let hungAt = UserDefaults.standard.dictionary(forKey: hungAtKey) as? [String: Date] ?? [:]
         for path in paths where FileManager.default.fileExists(atPath: path) {
             let url = URL(fileURLWithPath: path)
             guard !items.contains(where: { $0.url == url }), let thumb = makeThumbnail(url) else { continue }
             var item = Pegged(url: url, thumb: thumb)
             item.byHand = byHand.contains(path)
             item.kept = kept.contains(path) || item.byHand
+            if let date = hungAt[path] { item.hungAt = date }
             items.append(item)
         }
         keepKeptFirst()
@@ -949,6 +1205,48 @@ final class Line: ObservableObject {
         guard soundOn, let sound = NSSound(named: name)?.copy() as? NSSound else { return }
         sound.volume = volume
         Self.sounds.async { sound.play() }
+    }
+
+    /// Where the copies of HEIC photos wait, while they are on the
+    /// clipboard or being dragged.
+    nonisolated static func shareableCopies(_ kind: String) -> URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "Tendedero", isDirectory: true)
+            .appendingPathComponent(kind, isDirectory: true)
+    }
+    static var clipboardCopies: URL { shareableCopies("Copied") }
+
+    /// The file a photo is handed to other apps as. Chrome, and the apps and
+    /// web pages built on it, take the file over the picture and cannot show
+    /// a HEIC, as the iPhone saves photos. So a HEIC photo goes as a JPEG
+    /// with its own name, or as a PNG when it has see-through parts, as the
+    /// iPhone itself shares one with what cannot open it. Any other photo
+    /// goes as itself, and the photo on the line stays as it is.
+    nonisolated static func shareable(_ url: URL, in place: URL) -> URL {
+        guard ["heic", "heif"].contains(url.pathExtension.lowercased()),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return url }
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let clear = properties?[kCGImagePropertyHasAlpha] as? Bool == true
+        let copy = place.appendingPathComponent(url.deletingPathExtension().lastPathComponent)
+            .appendingPathExtension(clear ? "png" : "jpg")
+        guard (try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)) != nil,
+              let target = CGImageDestinationCreateWithURL(copy as CFURL, (clear ? UTType.png : UTType.jpeg).identifier as CFString, 1, nil)
+        else { return url }
+        // From the source, so its orientation and the rest of what it says
+        // about itself come along.
+        CGImageDestinationAddImageFromSource(target, source, 0,
+                                             clear ? nil : [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        return CGImageDestinationFinalize(target) ? copy : url
+    }
+
+    /// The last copies make way for the new ones, each in a folder of its
+    /// own, so two photos with the same name both keep it.
+    private func clipboardFiles(_ urls: [URL]) -> [URL] {
+        let folder = Self.clipboardCopies
+        try? FileManager.default.removeItem(at: folder)
+        return urls.enumerated().map { i, url in
+            Self.shareable(url, in: folder.appendingPathComponent("\(i)", isDirectory: true))
+        }
     }
 
     private func pngData(_ url: URL) -> Data? {
