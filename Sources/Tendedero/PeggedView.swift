@@ -13,6 +13,10 @@ struct PeggedView: View {
     private var copied: Bool { line.copiedIDs.contains(item.id) }
     private var selected: Bool { line.selectedIDs.contains(item.id) }
     private var dragging: Bool { line.draggingID == item.id }
+    /// Where the arrow keys rest: it lifts as under the pointer, with the
+    /// keyboard's focus ring around it.
+    private var highlighted: Bool { line.keyboardID == item.id && !item.held }
+    private var lifted: Bool { hovering || highlighted }
 
     private var cornerSymbol: String {
         switch line.corner(of: item.id) {
@@ -64,12 +68,25 @@ struct PeggedView: View {
     /// Distance from the top of the hanging view (the clip) to the card.
     static let cardOffsetBelowTop: CGFloat = 26 - 12
 
-    private var photoSize: CGSize { Self.photoSize(for: item.thumb.size) }
+    /// A hidden password is a small square of its own, not a picture.
+    private var photoSize: CGSize {
+        item.isSecret ? CGSize(width: SecretFace.side, height: SecretFace.side) : Self.photoSize(for: item.thumb.size)
+    }
+
+    static func cardSize(for item: Pegged) -> CGSize {
+        guard item.isSecret else { return cardSize(for: item.thumb.size) }
+        return CGSize(width: SecretFace.side + Frame.inset * 2, height: SecretFace.side + Frame.inset * 2)
+    }
 
     /// A photo shows its picture. Copied text is drawn live as a sheet from
     /// Notes, so it follows the light or dark appearance.
     @ViewBuilder private var content: some View {
-        if isText(item.url), let note = Note.cached(item.url) {
+        if item.isSecret {
+            // Drawn live over the frame's glass, with no picture behind it.
+            // Not the system's Liquid Glass: it does not turn with a card
+            // swinging on its clip, and draws over its whole bounding box.
+            SecretFace()
+        } else if isText(item.url), let note = Note.cached(item.url) {
             NoteSheet(note: note, width: photoSize.width, height: photoSize.height)
         } else {
             Image(nsImage: item.thumb)
@@ -86,7 +103,7 @@ struct PeggedView: View {
             .clipShape(RoundedRectangle(cornerRadius: Frame.radius - Frame.inset, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Frame.radius - Frame.inset, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
+                    .strokeBorder(Color.white.opacity(item.isSecret ? 0 : 0.18), lineWidth: 0.5)
             )
             .overlay {
                 // A recording says so with a play button over its first frame.
@@ -108,6 +125,16 @@ struct PeggedView: View {
                         .allowsHitTesting(false)
                 }
             }
+            .overlay {
+                // Outside the frame and softer than a selection, like the
+                // ring macOS draws around whatever the keyboard is on.
+                if highlighted {
+                    RoundedRectangle(cornerRadius: Frame.radius + 3.5, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.6), lineWidth: 3.5)
+                        .padding(-3.5)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .topTrailing) {
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
@@ -118,17 +145,18 @@ struct PeggedView: View {
                         .allowsHitTesting(false)
                 }
             }
-            .shadow(color: .black.opacity(hovering ? 0.26 : 0.18), radius: hovering ? 14 : 10, y: hovering ? 8 : 5)
+            .shadow(color: .black.opacity(lifted ? 0.26 : 0.18), radius: lifted ? 14 : 10, y: lifted ? 8 : 5)
             // Holding presses the photo in slowly, so a long press feels like
             // it is building up to something.
-            .scaleEffect(pressed ? 0.95 : (hovering ? 1.035 : 1), anchor: .top)
+            .scaleEffect(pressed ? 0.95 : (lifted ? 1.035 : 1), anchor: .top)
             .animation(pressed ? .easeInOut(duration: 0.45) : .spring(response: 0.3, dampingFraction: 0.6), value: pressed)
             .opacity(dragging ? 0.45 : 1)
             .overlay(alignment: .topLeading) {
                 // Drawn here, clicked through GrabView, which sits on top. A
-                // cross sends a file in Tendedero's folder to the Trash; for a
-                // file anywhere else, or one hung by hand, it only hides it
-                // from the line. A pinned photo is unpinned instead.
+                // cross sends a screenshot to the Trash, from Tendedero's folder
+                // or the one you chose; for a file anywhere else, or one hung
+                // by hand, it only hides it from the line. A pinned photo is
+                // unpinned instead.
                 Image(systemName: cornerSymbol)
                     .font(.system(size: 8, weight: .bold))
                     .foregroundStyle(.primary)
@@ -154,7 +182,23 @@ struct PeggedView: View {
                         .transition(.opacity.combined(with: .offset(y: -4)))
                 }
             }
-            .animation(.easeOut(duration: 0.18), value: hovering)
+            .overlay(alignment: .bottom) {
+                // Holding Command shows which number copies each of the newest.
+                if line.showsNumbers, let n = line.number(of: item.id) {
+                    Text("\u{2318}\(n)")
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                        .fixedSize()
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .glassFrame(capsule: true)
+                        .offset(y: 14)
+                        .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: line.showsNumbers)
+            .animation(.easeOut(duration: 0.18), value: lifted)
             .animation(.easeOut(duration: 0.2), value: copied)
             .onHover { hovering = $0 }
             .background(

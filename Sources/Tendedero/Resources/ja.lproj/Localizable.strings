@@ -23,7 +23,6 @@
 "Move Tendedero to the Applications folder and try again." = "Tendederoを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
 "Keep on line" = "ロープに残す数";
 "As many as fit" = "収まるだけ";
-"%d photos" = "%d枚";
 "Also watch folders" = "フォルダも監視";
 "Add Folder…" = "フォルダを追加…";
 "Watch" = "監視";
@@ -107,3 +106,65 @@
 
 /* Zoom on hover */
 "Zoom on hover" = "ポインタを重ねて拡大";
+
+/* Screenshot location */
+"Screenshot location" = "スクリーンショットの保存先";
+"Choose Folder…" = "フォルダを選択…";
+"Tendedero’s hidden folder" = "Tendederoの隠しフォルダ";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "選んだフォルダに保存したスクリーンショットは、ロープから外してもそこに残ります。";
+"Could not use the screenshot folder" = "スクリーンショットのフォルダを使用できませんでした";
+"Choose a writable folder and try again." = "書き込み可能なフォルダを選んで、もう一度お試しください。";
+
+/* Where the line comes down from */
+"Area" = "領域";
+"Middle of the menu bar" = "メニューバーの中央";
+"Small middle" = "中央（狭く）";
+"Whole menu bar" = "メニューバー全体";
+"Top left corner" = "左上隅";
+"Top right corner" = "右上隅";
+"Tendedero icon only" = "Tendederoアイコンのみ";
+"Nowhere (shortcut only)" = "なし（ショートカットのみ）";
+"Leave out the notch" = "ノッチを除く";
+"Delay" = "待ち時間";
+"Short wait" = "短い";
+"Medium wait" = "普通";
+"Long wait" = "長い";
+"Very long wait" = "とても長い";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "バーに沿ってドラッグすると部分を追加します。部分またはその端をドラッグすると変更、クリックしてDeleteキーを押すと削除します。Returnで保存、Escでキャンセル。";
+
+/* When the line is full */
+"When the line is full" = "ロープがいっぱいのとき";
+"Leave the oldest in its folder" = "いちばん古いものをフォルダに残す";
+"Move the oldest to the Trash" = "いちばん古いものをゴミ箱に入れる";
+
+/* Keep on line, your own number */
+"%d photos" = "%d枚";
+"Custom…" = "カスタム…";
+"How many photos the line keeps, from 1 to 100." = "ロープに残す写真の枚数（1〜100）。";
+"OK" = "OK";
+"Cancel" = "キャンセル";
+
+/* Open With */
+"Open With" = "このアプリケーションで開く";
+"%@ (default)" = "%@（デフォルト）";
+"Other…" = "その他…";
+
+/* Passwords */
+"Passwords" = "パスワード";
+"Off" = "オフ";
+"Keep hidden on the line for" = "ロープに伏せて残す時間";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "パスワード管理アプリからコピーしたパスワードは、伏せた状態で少しの間だけ吊るされます";
+
+/* Keep the line down */
+"Keep the line down" = "ロープを下ろしたままにする";
+
+/* Keep on line, for how long */
+"For how long" = "残す期間";
+"Always" = "無期限";
+"How long a photo stays on the line, up to 30 days." = "写真をロープに残す時間（最長30日）。";
+"days" = "日";
+"hours" = "時間";
+"minutes" = "分";
+
+/* Only on this desktop */
+"Only on this desktop" = "このデスクトップのみ";
